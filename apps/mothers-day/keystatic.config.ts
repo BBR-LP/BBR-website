@@ -4,7 +4,7 @@ import { commonSingletons, keystaticBrand, merchSingleton, photoCollection } fro
 // Mother's Day 10K's editing screen. The race itself (date, events, start times, prices, whether
 // registration is open) is not here: the page reads it from RunSignUp, so there is nothing to type
 // and nothing to go stale. What people change here is the notice, the banner words, the questions and
-// answers, the story, the merchandise words and the photos. The page title, the small line above the headline, search description, sign-up link, course and
+// answers, the story, the merchandise words and the photos. The page title, search description, sign-up link, course and
 // email stay in code, changed through turph.
 //
 // Saves are commits to BBR-LP/BBR-website. For local testing without GitHub, run with

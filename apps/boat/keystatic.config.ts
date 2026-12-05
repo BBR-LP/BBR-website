@@ -9,7 +9,7 @@ const common = commonSingletons({
 });
 
 // What Greg and Kristen can change on Boat's page (bre/shared/cms-journal/003 and the editable list
-// agreed 2026-10-16). Everything else (title, main heading, search description, booking link,
+// agreed 2026-10-16). Everything else (title, search description, booking link,
 // layout, photos, address, email) stays in code, changed through turph.
 //
 // Saves are commits to BBR-LP/BBR-website. For local testing without GitHub, run with

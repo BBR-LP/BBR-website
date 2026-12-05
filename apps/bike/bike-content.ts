@@ -4,7 +4,7 @@ import keystaticConfig from "./keystatic.config";
 
 // Bike Lake Placid's page. What the owners change (notice, banner words, season, hours, rates, questions, phone,
 // story) is read from ./content, edited at /keystatic. Everything else is here and changes through
-// turph: page title, main heading and search description (in @bbr/ui), booking link, layout,
+// turph: page title and search description (in @bbr/ui), booking link, layout,
 // photos, address and email. Facts come from the live site (pulled 2026-10-13,
 // bre/bike/research/003-content-inventory.md; hours confirmed by Greg 2026-10-14); headlines are
 // draft; photos are stand-ins until the Dropbox sort (bre decision 013).
@@ -92,7 +92,7 @@ export async function getBikeContent(): Promise<SiteContent> {
     ctaHref: BOOKING,
     hero: {
       photo: picks["home-banner"] ?? photo("cyclist-on-rail-trail", "A rider on the rail trail toward the shop"),
-      heading: "Rail trail bike rentals in Lake Placid",
+      heading: b.heading,
       headline: b.headline,
       line: b.line,
     },

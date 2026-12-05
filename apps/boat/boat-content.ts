@@ -4,7 +4,7 @@ import keystaticConfig from "./keystatic.config";
 
 // Mirror Lake Boat Rental's page. What the owners change (notice, banner words, season, hours, prices, questions,
 // phone, story) is read from ./content, edited at /keystatic. Everything else is here and changes
-// through turph: the page title and heading and search description (in @bbr/ui), booking link,
+// through turph: the page title and search description (in @bbr/ui), booking link,
 // layout, photos, address and email. Facts come from the live site (pulled 2026-10-13,
 // bre/boat/research/003-content-inventory.md); headlines are draft; photos are stand-ins until the
 // Dropbox sort (bre decision 013).
@@ -73,7 +73,7 @@ export async function getBoatContent(): Promise<SiteContent> {
     ctaHref: BOOKING,
     hero: {
       photo: picks["home-banner"] ?? photo("lake-landscape", "Mirror Lake and the High Peaks, paddlers out"),
-      heading: "Mirror Lake boat rental on Main Street",
+      heading: b.heading,
       headline: b.headline,
       line: b.line,
     },

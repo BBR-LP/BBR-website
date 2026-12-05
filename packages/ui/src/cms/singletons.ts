@@ -33,13 +33,19 @@ export function merchSingleton() {
 
 export function commonSingletons(opts: { startLabel: string; startExample: string; endLabel: string; endExample: string }) {
   return {
-    // The big headline over the home banner photo and the line under it (turph, 2026-12-05). The small line
-    // above the headline names the business for search engines and stays in code.
+    // The words at the top of the page (turph, 2026-12-05): the small line above the headline, the big headline
+    // over the banner photo and the line under it. The small line is also the page's main heading for search
+    // engines, so its description asks for what you offer and where.
     banner: singleton({
       label: "Banner words",
       path: "content/banner",
       format: json,
       schema: {
+        heading: fields.text({
+          label: "Small line above the headline",
+          description: "The short colored line over the big headline. Search engines read it as the page's main title, so say what you offer and where, for example: Mirror Lake boat rental on Main Street.",
+          validation: { length: { min: 1, max: 90 } },
+        }),
         headline: fields.text({
           label: "Headline",
           description: "The big words over the banner photo. Short: one sentence.",

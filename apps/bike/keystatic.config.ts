@@ -11,7 +11,7 @@ const common = commonSingletons({
 const price = (label: string) => fields.integer({ label, validation: { min: 1 } });
 
 // What Greg and Kristen can change on Bike's page (bre/shared/cms-journal/004, same list as Boat).
-// Everything else (title, main heading, search description, booking link, layout, photos, address,
+// Everything else (title, search description, booking link, layout, photos, address,
 // email) stays in code, changed through turph. The search description names the hours ("Open daily
 // 9 to 5"); if the hours change, it is updated in @bbr/ui (registry) by turph.
 //

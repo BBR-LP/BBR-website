@@ -5,7 +5,7 @@ import keystaticConfig from "./keystatic.config";
 // Mother's Day 10K's page. The race itself (date, events, start times, prices, whether registration is
 // open) is read live from RunSignUp (race 180657) by the template; nothing about it is typed here.
 // What the owners change (notice, banner words, questions, story, merchandise words, photos) is read from ./content, edited at
-// /keystatic. Everything else changes through turph: the page title, main heading, search description
+// /keystatic. Everything else changes through turph: the page title, search description
 // (in @bbr/ui), sign-up link, course and email. Facts come from the live page
 // (bre/mothers-day/research/001-content-inventory.md, pulled 2026-10-13); wording is a draft for Greg
 // and Kristen to react to; photos are stand-ins until there are real ones (bre decision 013).
@@ -43,7 +43,7 @@ export async function getMothersDayContent(): Promise<SiteContent> {
     ctaHref: SIGN_UP,
     hero: {
       photo: picks["home-banner"] ?? { brief: "Runners on the Adirondack Rail Trail on a spring morning" },
-      heading: "Mother's Day 10K and 5K on the Adirondack Rail Trail, Lake Placid",
+      heading: b.heading,
       headline: b.headline,
       line: b.line,
     },
