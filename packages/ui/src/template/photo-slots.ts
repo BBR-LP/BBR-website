@@ -2,16 +2,17 @@ import type { Shot } from "./types";
 
 // The places on a page a photo can fill, by the words Greg and Kristen see in the editing screen
 // (bre/shared/photo-journal/001, Part 7). Order here is the order on the page. Boat and Bike use
-// all of them. Every slot holds one photo except the gallery, which holds up to GALLERY_LIMIT.
+// all of them. Every slot holds one photo except the gallery, which holds GALLERY_MIN to GALLERY_LIMIT.
 export const photoSlots = [
   { value: "home-banner", label: "Home banner (chosen on the photo review page)" },
   { value: "story", label: "Story photo (wide)" },
-  { value: "gallery", label: "Photo carousel (up to 5, chosen on the photo review page)" },
+  { value: "gallery", label: "Photo carousel (3 to 10, chosen on the photo review page)" },
   { value: "share", label: "Picture shown when the page's link is shared (wide)" },
 ] as const;
 
 export type PhotoSlot = (typeof photoSlots)[number]["value"];
-export const GALLERY_LIMIT = 5;
+export const GALLERY_MIN = 3; // fewer than this doesn't make a carousel (turph, 2026-12-05)
+export const GALLERY_LIMIT = 10;
 
 // What a site's photo records look like once read (Keystatic reader, collection "photos").
 type PhotoEntry = { file: string | null; alt: string; slots: readonly string[] };
@@ -55,9 +56,10 @@ export function pickPhotos(records: readonly PhotoRecord[]): Partial<Record<Excl
   return picks;
 }
 
-// The gallery (the photo carousel near the top): up to GALLERY_LIMIT photos ticked for it (chosen on the review page).
-// None ticked gives an empty list; a site can pass its own stand-ins for that case.
+// The gallery (the photo carousel near the top): GALLERY_MIN to GALLERY_LIMIT photos ticked for it (chosen on the
+// review page). Fewer than GALLERY_MIN ticked gives the site's own stand-ins, or an empty list (no carousel) without them.
 export function pickGallery(records: readonly PhotoRecord[], standIns: readonly Shot[] = []): Shot[] {
   const ticked = usable(records).filter((r) => r.entry.slots.includes("gallery")).slice(0, GALLERY_LIMIT).map(shot);
-  return ticked.length > 0 ? ticked : standIns.slice(0, GALLERY_LIMIT);
+  if (ticked.length >= GALLERY_MIN) return ticked;
+  return standIns.length >= GALLERY_MIN ? standIns.slice(0, GALLERY_LIMIT) : [];
 }

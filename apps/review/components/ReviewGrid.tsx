@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CAROUSEL_LIMIT, SITES, SITE_NAMES, bannerCandidates, carouselCandidates, placeKey, type Action, type Decision, type Photo, type Placement, type Places, type Site } from "@/lib/types";
+import { CAROUSEL_LIMIT, CAROUSEL_MIN, SITES, SITE_NAMES, bannerCandidates, carouselCandidates, placeKey, type Action, type Decision, type Photo, type Placement, type Places, type Site } from "@/lib/types";
 
 type Item = Omit<Photo, "reasons">;
 type Sec = { key: string; label: string; note?: string; items: Item[] };
@@ -298,7 +298,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             </section>
             <section aria-labelledby="carousel-now">
               <h3 id="carousel-now" className="font-semibold">
-                Carousel <span className="font-normal text-stone-600">· the photos that turn on their own, below the booking section · {here.carousel.length} of {CAROUSEL_LIMIT} chosen</span>
+                Carousel <span className="font-normal text-stone-600">· the photos that turn on their own, below the booking section · {here.carousel.length} chosen, {CAROUSEL_MIN} to {CAROUSEL_LIMIT}</span>
               </h3>
               <ul className="mt-2 grid max-w-2xl grid-cols-5 gap-2">
                 {Array.from({ length: CAROUSEL_LIMIT }, (_, i) => here.carousel[i]).map((p, i) =>
@@ -312,6 +312,11 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                   ),
                 )}
               </ul>
+              {here.carousel.length > 0 && here.carousel.length < CAROUSEL_MIN && (
+                <p className="mt-2 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  Choose at least {CAROUSEL_MIN}. Until then the website shows {here.site === "bike" || here.site === "boat" ? "its stand-in photos instead" : "no carousel"}.
+                </p>
+              )}
               {here.carouselLine && here.carousel.length > 0 && (
                 <p className="mt-1 text-xs text-stone-500">Last changed by {here.carouselLine.who}, {new Date(here.carouselLine.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
               )}

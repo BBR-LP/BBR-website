@@ -35,10 +35,12 @@ export type Decision = { at: string; who: string; sha: string; action: Action; s
 // A place on a site's page photos are chosen for. Same words as the editing screen's "Where it's used"
 // (packages/ui/src/template/photo-slots.ts); photo-tools publish ticks it on the photos' records, and the review
 // page has the last word on these two (publish puts them back if someone changes them in the editing screen).
-// home-banner holds one photo (`sha`); gallery is the photo carousel and holds up to CAROUSEL_LIMIT (`shas`).
+// home-banner holds one photo (`sha`); gallery is the photo carousel and holds CAROUSEL_MIN to CAROUSEL_LIMIT (`shas`); the site shows no
+// carousel of its own until CAROUSEL_MIN are chosen (packages/ui photo-slots GALLERY_MIN/GALLERY_LIMIT, kept the same).
 export const SLOTS = ["home-banner", "gallery"] as const;
 export type Slot = (typeof SLOTS)[number];
-export const CAROUSEL_LIMIT = 5;
+export const CAROUSEL_MIN = 3;
+export const CAROUSEL_LIMIT = 10;
 // "These photos go in this slot", one more line in the same log. The latest per site and slot wins:
 // "boat/home-banner" -> the line that chose it. A carousel line carries the whole list, so an empty list clears it.
 export type Placement = { at: string; who: string; sha?: string; shas?: string[]; action: "place"; site: Site; slot: Slot; by?: string };
