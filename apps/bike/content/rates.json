@@ -1,7 +1,7 @@
 {
   "rows": [
     {
-      "name": "E-mountain bike",
+      "name": "E-bike",
       "electric": true,
       "twoHours": 60,
       "fiveHours": 130,
@@ -15,7 +15,7 @@
       "day": 200
     },
     {
-      "name": "Regular bike",
+      "name": "Human powered bike",
       "electric": false,
       "twoHours": 40,
       "fiveHours": 75,
