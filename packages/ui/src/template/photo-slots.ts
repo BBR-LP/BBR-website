@@ -15,7 +15,10 @@ export const GALLERY_MIN = 3; // fewer than this doesn't make a carousel (turph,
 export const GALLERY_LIMIT = 10;
 
 // What a site's photo records look like once read (Keystatic reader, collection "photos").
-type PhotoEntry = { file: string | null; alt: string; slots: readonly string[] };
+// Which part of a photo stays in view when it is cropped to fit (the editing screen's "Keep in view").
+export const FOCUS = ["top", "center", "bottom"] as const;
+
+type PhotoEntry = { file: string | null; alt: string; slots: readonly string[]; focus?: (typeof FOCUS)[number] };
 type PhotoRecord = { slug: string; entry: PhotoEntry };
 
 // Every readable record, skipping any that isn't valid (say, a photo whose description is still empty).
@@ -41,7 +44,7 @@ function usable(records: readonly PhotoRecord[]) {
   return records.filter((r) => r.entry.file && r.entry.alt.trim()).sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-const shot = (r: PhotoRecord): Shot => ({ brief: r.entry.alt, alt: r.entry.alt, src: r.entry.file! });
+const shot = (r: PhotoRecord): Shot => ({ brief: r.entry.alt, alt: r.entry.alt, src: r.entry.file!, focus: r.entry.focus });
 
 // For each single-photo slot, the photo to show, or nothing (the page then keeps its stand-in). When
 // several records claim one slot, the first in the order above wins.

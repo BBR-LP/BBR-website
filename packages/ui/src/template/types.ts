@@ -12,7 +12,8 @@ export type NavItem = { label: string; href: string };
 
 // A photo, or until one exists, a colored block that says what the photo should show.
 // alt comes from a photo record (what it shows).
-export type Shot = { brief: string; src?: string; alt?: string };
+// focus: which part stays in view when the photo is cropped to fit (default: the middle).
+export type Shot = { brief: string; src?: string; alt?: string; focus?: "top" | "center" | "bottom" };
 
 export type RateTable = {
   title: string;

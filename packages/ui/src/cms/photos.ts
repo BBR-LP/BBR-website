@@ -1,5 +1,7 @@
 import { collection, fields } from "@keystatic/core";
-import { photoSlots } from "../template/photo-slots";
+import { FOCUS, photoSlots } from "../template/photo-slots";
+
+const FOCUS_LABEL = { top: "Top", center: "Middle", bottom: "Bottom" } as const;
 
 // One record per approved photo, per site (bre/decisions/013 A4, records per site). The web copy is made by
 // photo-tools `publish` (2000 px, location data stripped), which also writes the record. Photos are chosen on
@@ -40,6 +42,14 @@ export function photoCollection(opts: { slots?: readonly string[] } = {}) {
         description: "One plain sentence. It is read aloud by screen readers and used by search engines. A first draft is filled in for you: fix it if it is wrong.",
         multiline: true,
         validation: { length: { min: 1 } },
+      }),
+      // Which part of the photo stays in view when the page crops it (the banner is a wide strip, so a
+      // landscape photo loses its top and bottom; Kristen's marathon banner lost the start arch, 2026-12-05).
+      focus: fields.select({
+        label: "Keep in view",
+        description: "When the page has to trim the photo to fit, which part to keep. Pick Top if something near the top (a sign, a banner) is being cut off.",
+        options: FOCUS.map((v) => ({ label: FOCUS_LABEL[v], value: v })),
+        defaultValue: "center",
       }),
       // Written by publish from the review page's choices, so the Photos list shows it as a column.
       usedFor: fields.select({
