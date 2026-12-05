@@ -57,10 +57,20 @@ made by whoever signs in (they need write access). Proven on `apps/mothers-day` 
 - **Name and logo in the editing screen:** each app's `ui.brand` is `keystaticBrand(slug)` from
   `@bbr/ui/cms`, which reads the site registry (name, and a small `mark`: Bike's badge, Boat's symbol
   on blue; a site without a mark gets its first letter on its brand color).
-- **Staff login:** every template page's footer has a small "Staff login" link to `/keystatic`, so
+- **Staff login:** every template page's footer has a small "Staff login" link to `/edit`, so
   nobody needs a bookmark. It is `nofollow` and marked `data-untracked` (keep it out of click
   tracking), and each app has a `robots.ts` (`editorRobots` from `@bbr/ui`) that tells crawlers to
-  skip `/keystatic` and `/api/keystatic`; the editing screen is also `noindex`.
+  skip `/keystatic`, `/edit` and their APIs; the editing screen and `/edit` are also `noindex`.
+- **Sign-in by emailed link** (`packages/ui/src/signin`, `bre/shared/cms-journal/007`): `/edit` asks for an
+  email and sends a link (Resend), the same way the photo review page works. The link signs the person in for
+  30 days and hands the editing screen the shared `bbr-cms` account's GitHub token, so nobody types a GitHub
+  password. Keystatic's own sign-in, refresh and log-out routes are wrapped (`withEmailSignIn`). It stays off
+  until `CMS_GITHUB_TOKEN` is set; then these go in each Vercel project too (Proton Pass item "BBR editing sign-in"):
+  `CMS_GITHUB_TOKEN` (fine-grained token of `bbr-cms`, resource owner `BBR-LP`, only `BBR-website`, Contents read
+  and write; renew before it expires), `CMS_ALLOWED_EMAILS` (comma-separated; removing one locks that person out
+  at once), `CMS_RESEND_API_KEY`, `CMS_MAIL_FROM`. The link and session are sealed with `KEYSTATIC_SECRET`.
+  turph can still sign in with his own GitHub account at `/api/keystatic/github/login?github=1`.
+  Test: build an app, then `node packages/ui/tools/test-cms-signin.mjs <app>` from the repo root.
 - **Per app:** `keystatic.config.ts` (with `pathPrefix: "apps/<site>"`), `app/keystatic/*`,
   `app/api/keystatic/[...params]/route.ts`, and a `content/` folder.
 

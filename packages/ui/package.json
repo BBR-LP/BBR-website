@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./cms": "./src/cms/index.ts",
-    "./upload": "./src/upload/index.ts"
+    "./upload": "./src/upload/index.ts",
+    "./signin": "./src/signin/index.ts"
   },
   "peerDependencies": {
     "next": "^16",

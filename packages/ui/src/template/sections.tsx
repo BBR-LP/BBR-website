@@ -262,7 +262,7 @@ export function Footer({ site, contact, address, dark }: { site: SiteInfo; conta
           <span>© <CurrentYear /> {site.name}</span>
           {/* The owners' way into the editing screen, so nobody needs a bookmark (turph, 2026-10-16). Every
               template site has one at /keystatic. Not followed by crawlers; leave it out of click tracking. */}
-          <a href="/keystatic" rel="nofollow" data-untracked className="inline-block py-2 underline underline-offset-4 hover:opacity-100">Staff login</a>
+          <a href="/edit" rel="nofollow" data-untracked className="inline-block py-2 underline underline-offset-4 hover:opacity-100">Staff login</a>
         </div>
       </div>
     </footer>
