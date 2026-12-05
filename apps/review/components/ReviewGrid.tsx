@@ -46,14 +46,17 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   };
 
   const all = useMemo(() => [...new Map(sections.flatMap((s) => s.items).map((p) => [p.sha256, p])).values()], [sections]);
-  const count = (a: Action) => all.filter((p) => decisions[p.sha256]?.action === a).length;
+  // Only camera originals can go on a website (publish takes nothing else), so only they are chosen and counted.
+  // Small copies are shown so someone can find the original, with no choice to make.
+  const choosable = useMemo(() => all.filter((p) => p.kind === "camera"), [all]);
+  const count = (a: Action) => choosable.filter((p) => decisions[p.sha256]?.action === a).length;
   // Chosen, for the counters and the "not chosen yet" filter: a Use on a photo showing children counts only once it
   // carries the OK (a Use made before the photo was flagged carries none).
   const chosen = (p: Item) => {
     const d = decisions[p.sha256];
     return !!d && !(d.action === "use" && p.people === "minors" && !d.children_ok);
   };
-  const decided = all.filter(chosen).length;
+  const decided = choosable.filter(chosen).length;
   // For each business: the photos it can use, its banner, its story photo and its carousel.
   const placing = SITES.map((site) => {
     const candidates = carouselCandidates(all, decisions, site); // every photo chosen Use for it, wide ones first
@@ -68,7 +71,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   });
   const here = placing.find((x) => x.site === placeSite)!;
   const section = step === "sort" ? (sections.find((s) => s.key === tab) ?? sections[0]) : undefined;
-  const shown = section ? section.items.filter((p) => !onlyOpen || !chosen(p)) : [];
+  const shown = section ? section.items.filter((p) => !onlyOpen || (p.kind === "camera" && !chosen(p))) : [];
   const go = (next: Step) => {
     setStep(next);
     window.scrollTo({ top: 0 });
@@ -153,7 +156,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   };
 
   const bar = (a: Action, color: string) => (
-    <div className={color} style={{ width: `${(count(a) / Math.max(all.length, 1)) * 100}%` }} />
+    <div className={color} style={{ width: `${(count(a) / Math.max(choosable.length, 1)) * 100}%` }} />
   );
 
   return (
@@ -164,7 +167,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             <div>
               <h1 className="text-lg font-semibold leading-tight">Photo review</h1>
               <p className="text-sm text-stone-600">
-                {decided} of {all.length} chosen · {count("use")} use · {count("keep_off")} keep off · {count("unsure")} not sure
+                {decided} of {choosable.length} chosen · {count("use")} use · {count("keep_off")} keep off · {count("unsure")} not sure
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -188,7 +191,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
           </div>
           <nav className="mt-3 grid grid-cols-2 gap-2" aria-label="Steps">
             {([
-              ["sort", "Step 1", "Sort the photos", `${decided} of ${all.length} chosen`],
+              ["sort", "Step 1", "Sort the photos", `${decided} of ${choosable.length} chosen`],
               ["place", "Step 2", "Put them on the websites", `${placing.filter((x) => ON_TEMPLATE.includes(x.site) && x.banner).length} of ${ON_TEMPLATE.length} banners chosen`],
             ] as const).map(([key, n, label, sub]) => {
               const on = step === key;
@@ -208,14 +211,15 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
           </nav>
           {step === "sort" && (
             <>
-              <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuenow={decided} aria-valuemax={all.length}>
+              <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuenow={decided} aria-valuemax={choosable.length}>
                 {bar("use", "bg-emerald-500")}
                 {bar("keep_off", "bg-rose-500")}
                 {bar("unsure", "bg-amber-400")}
               </div>
               <nav className="mt-3 flex flex-wrap gap-1.5" aria-label="Sections">
                 {sections.map((s) => {
-                  const done = s.items.filter(chosen).length;
+                  const total = s.items.filter((p) => p.kind === "camera").length;
+                  const done = s.items.filter((p) => p.kind === "camera" && chosen(p)).length;
                   const on = s.key === section?.key;
                   return (
                     <button
@@ -224,7 +228,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                       aria-pressed={on}
                       className={`rounded-full border px-3 py-1.5 text-sm sm:px-4 sm:py-2 ${on ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"}`}
                     >
-                      {s.label} <span className={on ? "text-stone-300" : "text-stone-500"}>{done}/{s.items.length}</span>
+                      {s.label} <span className={on ? "text-stone-300" : "text-stone-500"}>{total ? `${done}/${total}` : s.items.length}</span>
                     </button>
                   );
                 })}
@@ -423,12 +427,13 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             const needsSite = !p.site;
             const chosenSite = d?.site ?? p.site ?? "";
             const kids = p.people === "minors";
+            const copy = p.kind !== "camera";
             return (
-              <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${st ? st.ring : "ring-1 ring-stone-200"}`}>
+              <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${st && !copy ? st.ring : "ring-1 ring-stone-200"}`}>
                 <button className="relative block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A photo to review"} loading="lazy" className={`aspect-[4/3] w-full object-contain ${d?.action === "keep_off" ? "opacity-50" : ""}`} />
-                  {st && (
+                  {st && !copy && (
                     <span className={`absolute left-2 top-2 flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold shadow ${st.badge}`}>
                       <span aria-hidden>{st.mark}</span>
                       {st.label}
@@ -447,7 +452,12 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                     {p.site && <p className="mt-1 text-xs text-stone-500">Proposed for {SITE_NAMES[p.site]}</p>}
                   </div>
 
-                  {needsSite && (
+                  {copy && (
+                    <p className="rounded-md bg-stone-100 px-3 py-2.5 text-sm text-stone-700">
+                      Can&apos;t go on the website: this is a small copy, not the original. If you have the original, upload it and it will show up in its business&apos;s list to choose.
+                    </p>
+                  )}
+                  {!copy && needsSite && (
                     <label className="block text-sm">
                       <span className="text-stone-600">Which business?</span>
                       <select
@@ -463,7 +473,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                     </label>
                   )}
 
-                  <div className="grid grid-cols-3 gap-2">
+                  {!copy && <div className="grid grid-cols-3 gap-2">
                     {(["use", "keep_off", "unsure"] as const).map((a) => {
                       // A Use made before the photo was flagged as showing children carries no OK: show it as not
                       // chosen yet, so one tap on "OK to use" records the OK instead of clearing the choice.
@@ -481,9 +491,9 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                         </button>
                       );
                     })}
-                  </div>
+                  </div>}
 
-                  {(needsSite || d?.action === "unsure") && (
+                  {!copy && (needsSite || d?.action === "unsure") && (
                     <input
                       defaultValue={d?.note ?? ""}
                       placeholder="A short note (what is this?)"
@@ -492,7 +502,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                       className="w-full rounded-md border border-stone-300 px-3 py-2.5 text-base"
                     />
                   )}
-                  {d && (
+                  {d && !copy && (
                     <p className="text-xs text-stone-500">
                       {d.who}, {new Date(d.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                       {d.note ? ` · “${d.note}”` : ""}

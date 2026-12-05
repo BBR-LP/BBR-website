@@ -41,6 +41,9 @@ export async function POST(req: Request) {
     }
     const photo = batch.photos.find((p) => p.sha256 === b?.sha);
     if (!photo) return Response.json({ error: "unknown photo" }, { status: 404 });
+    // A small copy can't go on a website (publish takes camera originals only), so there is nothing to choose.
+    if (photo.kind !== "camera" && b.action !== "clear")
+      return Response.json({ error: "This is a small copy, not the original, so it can't go on the website." }, { status: 400 });
     const site: Site | null = b.action === "use" ? (SITES.includes(b.site) ? b.site : photo.site) : null;
     if (b.action === "use" && !site) return Response.json({ error: "Pick which business first." }, { status: 400 });
     const d: Decision = {
