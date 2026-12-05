@@ -59,7 +59,7 @@ export const sites: SiteInfo[] = [
   {
     slug: "mothers-day",
     name: "Mother's Day 10K",
-    url: "https://mothersdayrunlp.com/",
+    url: "https://mothersdayrunlp.com/", // the new site went live here 2026-12-05; the old Run page stays until Run moves
     logo: null,
     logoOnDark: false,
     mark: null, // the only badge has 2026 printed on it; name only until there is an undated mark
