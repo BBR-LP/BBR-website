@@ -2,6 +2,8 @@
   "name": "Two teens in Bike shirts in front of the shop (2026-05-15)",
   "file": "/photos/library/two-teens-in-bike-shirts-in-front-of-the-shop-38ba0c6e/file.jpg",
   "alt": "Two teens in Bike shirts in front of the shop",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }
