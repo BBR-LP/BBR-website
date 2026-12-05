@@ -20,10 +20,10 @@ export function Photo({ shot, from, to, className = "" }: { shot: Shot; from: st
 type Palette = Brand["color"];
 type Heading = ReturnType<typeof typeface>;
 
-// A row of the site's photos to swipe through, between the story and the prices.
+// The photo carousel: a row of the site's photos that turns on its own, right after the booking (or race) section.
 export function Gallery({ gallery, color, heading }: { gallery: { title: string; photos: Shot[] }; color: Palette; heading: Heading }) {
   return (
-    <section id="gallery" className="mx-auto max-w-6xl w-full px-4 py-24 scroll-mt-20">
+    <section id="gallery" className="mx-auto max-w-6xl w-full px-4 pb-24 scroll-mt-20">
       <h2 className="text-3xl text-center" style={heading}>{gallery.title}</h2>
       <div className="mt-10">
         <Carousel label={gallery.title} buttonBg={color.primary_action} buttonText={color.on_primary}>

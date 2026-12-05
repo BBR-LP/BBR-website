@@ -5,16 +5,13 @@ import type { Shot } from "./types";
 // all of them. Every slot holds one photo except the gallery, which holds up to GALLERY_LIMIT.
 export const photoSlots = [
   { value: "home-banner", label: "Home banner (wide photo)" },
-  { value: "season-1", label: "First season card (tall photo)" },
-  { value: "season-2", label: "Second season card (tall photo)" },
-  { value: "season-3", label: "Third season card (tall photo)" },
   { value: "story", label: "Story photo (wide)" },
-  { value: "gallery", label: "Gallery (the newest 7 ticked are shown)" },
+  { value: "gallery", label: "Photo carousel (the newest 5 ticked are shown)" },
   { value: "share", label: "Picture shown when the page's link is shared (wide)" },
 ] as const;
 
 export type PhotoSlot = (typeof photoSlots)[number]["value"];
-export const GALLERY_LIMIT = 7;
+export const GALLERY_LIMIT = 5;
 
 // What a site's photo records look like once read (Keystatic reader, collection "photos").
 type PhotoEntry = { file: string | null; alt: string; status: string; slots: readonly string[]; focal: string; shotYear: string | null };
@@ -61,7 +58,9 @@ export function pickPhotos(records: readonly PhotoRecord[]): Partial<Record<Excl
   return picks;
 }
 
-// The gallery: the newest GALLERY_LIMIT photos a person ticked for it. No stand-ins; none ticked, no gallery.
-export function pickGallery(records: readonly PhotoRecord[]): Shot[] {
-  return usable(records).filter((r) => r.entry.slots.includes("gallery")).slice(0, GALLERY_LIMIT).map(shot);
+// The gallery (the photo carousel near the top): the newest GALLERY_LIMIT photos a person ticked for it.
+// None ticked gives an empty list; a site can pass its own stand-ins for that case.
+export function pickGallery(records: readonly PhotoRecord[], standIns: readonly Shot[] = []): Shot[] {
+  const ticked = usable(records).filter((r) => r.entry.slots.includes("gallery")).slice(0, GALLERY_LIMIT).map(shot);
+  return ticked.length > 0 ? ticked : standIns.slice(0, GALLERY_LIMIT);
 }

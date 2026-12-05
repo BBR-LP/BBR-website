@@ -14,8 +14,6 @@ export type NavItem = { label: string; href: string };
 // alt and focal come from a photo record (alt: what it shows; focal: which part to keep when cropped).
 export type Shot = { brief: string; src?: string; alt?: string; focal?: string };
 
-export type Season = { season: string; title: string; line: string; photo: Shot };
-
 export type RateTable = {
   title: string;
   intro?: string;
@@ -54,9 +52,8 @@ export type SiteContent = {
   shareImage?: string; // picture shown when the page is shared; the hero photo when none is chosen
   hero: { photo: Shot; heading: string; headline: string; line: string }; // heading: the one main heading, with the search words
   book?: { title: string; line: string }; // the main-button section right after the hero (rentals; races use raceId)
-  seasons?: Season[]; // rentals: three cards through the year. Race pages leave them out.
   story: { photo: Shot; title: string; body: string };
-  gallery?: { title: string; photos: Shot[] }; // a swipeable row of up to 7 photos after the story; not shown when there are none
+  gallery?: { title: string; photos: Shot[] }; // up to 5 photos that turn on their own, right after the booking or race section; not shown when there are none
   rates?: RateTable;
   hours?: { title: string; lines: string[] };
   raceId?: number; // RunSignUp race: date, events, start times and prices are read live, shown right after the hero

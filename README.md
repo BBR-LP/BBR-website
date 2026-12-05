@@ -96,7 +96,7 @@ still to build (publish, the Vercel project): `bre/shared/photo-journal/001-work
 
 ## The shared page template
 
-`packages/ui/src/template` is the page every site uses: header, hero, booking section, seasons,
+`packages/ui/src/template` is the page every site uses: header, hero, booking section, photo carousel,
 story, prices and hours, location, Good to know, sister-site cards, footer, plus the search markup
 (title, description, business or race details). Styling is Tailwind; each app's `globals.css` has an
 `@source` line so it scans the package.

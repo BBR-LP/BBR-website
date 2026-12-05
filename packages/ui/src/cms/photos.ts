@@ -19,7 +19,7 @@ export function photoYears(now = new Date()) {
   return [...years, { label: `Before ${FIRST_PHOTO_YEAR}, or not known`, value: UNKNOWN_YEAR }];
 }
 
-// A site offers only the spots its page has (the 10K has no season cards): pass their values in `slots`.
+// A site offers only the spots its page has (the 10K has no booking band): pass their values in `slots`.
 export function photoCollection(opts: { slots?: readonly string[] } = {}) {
   return collection({
     label: "Photos",

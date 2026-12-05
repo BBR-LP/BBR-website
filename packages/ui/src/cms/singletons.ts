@@ -1,7 +1,7 @@
 import { fields, singleton } from "@keystatic/core";
 
 // The editing-screen settings every rental site shares (bre/shared/cms-journal/004): the notice at
-// the top, season, questions and answers, phone number, and the story with its season cards. Each
+// the top, season, questions and answers, phone number, and the story. Each
 // app adds its own hours and prices. Email stays out: it is not editable (turph, 2026-10-16).
 // Files land in the app's content folder, e.g. content/notice.json.
 
@@ -71,24 +71,12 @@ export function commonSingletons(opts: { startLabel: string; startExample: strin
       },
     }),
     story: singleton({
-      label: "Season cards and story",
+      label: "Story",
       path: "content/story",
       format: json,
       schema: {
         title: fields.text({ label: "Story heading", validation: required }),
         body: fields.text({ label: "Story", multiline: true, validation: required }),
-        seasons: fields.array(
-          fields.object({
-            season: fields.text({ label: "When", description: "For example: Early summer" }),
-            title: fields.text({ label: "Heading" }),
-            line: fields.text({ label: "One line" }),
-          }),
-          {
-            label: "Through the seasons (three cards)",
-            validation: { length: { min: 3, max: 3 } },
-            itemLabel: (props) => props.fields.title.value,
-          },
-        ),
       },
     }),
   };

@@ -74,10 +74,11 @@ export async function getBikeContent(): Promise<SiteContent> {
   // for that spot; with none chosen the stand-in stays.
   const photoRecords = await readPhotoRecords(reader.collections.photos);
   const picks = pickPhotos(photoRecords);
-  const seasonPhotos = [
-    picks["season-1"] ?? photo("teal-ebike-on-trail", "An e-bike parked on the rail trail"),
-    picks["season-2"] ?? photo("group-of-friends-ebikes", "Friends and family on e-bikes"),
-    picks["season-3"] ?? photo("couple-on-trail", "A couple and their dog on the trail"),
+  // Until someone ticks photos for the carousel, these three turn instead (they were the season cards).
+  const carouselStandIns = [
+    photo("teal-ebike-on-trail", "An e-bike parked on the rail trail"),
+    photo("group-of-friends-ebikes", "Friends and family on e-bikes"),
+    photo("couple-on-trail", "A couple and their dog on the trail"),
   ];
 
   return {
@@ -97,9 +98,8 @@ export async function getBikeContent(): Promise<SiteContent> {
       title: "Book your bikes",
       line: `${from ? `${from}. ` : ""}Open every day ${h.opens} to ${h.closes}, from ${s.opens} until ${s.closes}.`,
     },
-    seasons: st.seasons.map((x, i) => ({ season: x.season, title: x.title, line: x.line, photo: seasonPhotos[i] })),
     story: { photo: picks.story ?? photo("staff-on-shop-steps", "The crew on the shop steps"), title: st.title, body: st.body },
-    gallery: { title: "Out on the trail", photos: pickGallery(photoRecords) },
+    gallery: { title: "Out on the trail", photos: pickGallery(photoRecords, carouselStandIns) },
     rates: {
       title: "Rates",
       columns: ["2 hours", "5 hours", "24 hours"],
