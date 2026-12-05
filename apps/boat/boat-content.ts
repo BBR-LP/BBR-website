@@ -73,7 +73,7 @@ export async function getBoatContent(): Promise<SiteContent> {
     ctaHref: BOOKING,
     hero: {
       photo: picks["home-banner"] ?? photo("lake-landscape", "Mirror Lake and the High Peaks, paddlers out"),
-      heading: "Mirror Lake boat rentals on Main Street",
+      heading: "Mirror Lake boat rental on Main Street",
       headline: b.headline,
       line: b.line,
     },
@@ -86,7 +86,7 @@ export async function getBoatContent(): Promise<SiteContent> {
       rows: rows.map((r) => ({ name: r.name, prices: [`$${r.price}`] })),
       notes: [...p.notes],
     },
-    hours: { title: "Hours", lines: [`Open every day, ${h.daily}, weather permitting.`, `From ${s.opens} until ${s.closes}.`] },
+    hours: { title: "Hours", lines: [`Open every day, ${h.daily}, weather permitting.`, `From ${s.opens} until ${s.closes}.`, "Witness the flaming leaves from beautiful Mirror Lake."] },
     business: {
       url: "https://www.mlboatrental.com",
       address: { street: "2403 Main St", city: "Lake Placid", state: "NY", zip: "12946" },
