@@ -2,6 +2,8 @@
   "name": "Children on the big inflatable slide (2025-06-07)",
   "file": "/photos/library/children-on-the-big-inflatable-slide-8a6d08a2/file.jpg",
   "alt": "Children on the big inflatable slide",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }
