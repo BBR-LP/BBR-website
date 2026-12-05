@@ -74,7 +74,9 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
     setError("");
     const before = decisions;
     const site = extra.site ?? decisions[p.sha256]?.site ?? p.site;
-    const optimistic: Decision = { at: new Date().toISOString(), who: who.trim(), sha: p.sha256, action, site, note: extra.note };
+    // Same rule as the decide route: a Use on a photo showing children is that photo's OK.
+    const children_ok = action === "use" && p.people === "minors" ? true : undefined;
+    const optimistic: Decision = { at: new Date().toISOString(), who: who.trim(), sha: p.sha256, action, site, note: extra.note, children_ok };
     setDecisions((d) => {
       const n = { ...d };
       if (action === "clear") delete n[p.sha256];
@@ -424,7 +426,9 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
 
                   <div className="grid grid-cols-3 gap-2">
                     {(["use", "keep_off", "unsure"] as const).map((a) => {
-                      const on = d?.action === a;
+                      // A Use made before the photo was flagged as showing children carries no OK: show it as not
+                      // chosen yet, so one tap on "OK to use" records the OK instead of clearing the choice.
+                      const on = d?.action === a && !(a === "use" && kids && !d?.children_ok);
                       const color = a === "use" ? "bg-emerald-600 text-white border-emerald-600" : a === "keep_off" ? "bg-rose-600 text-white border-rose-600" : "bg-amber-400 text-stone-900 border-amber-400";
                       return (
                         <button
