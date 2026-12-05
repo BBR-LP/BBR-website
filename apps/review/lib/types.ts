@@ -25,6 +25,8 @@ export type Photo = {
   reasons: string[];
   conflict: boolean;
   dropbox_path?: string | null;
+  dropbox_id?: string | null; // Dropbox's own id for the file: stays the same when someone moves or renames it
+  dropbox_removed?: boolean; // deleted from Dropbox after the sort: nothing to show, so the page leaves it out
 };
 
 export type Action = "use" | "keep_off" | "unsure" | "clear";
@@ -35,7 +37,7 @@ export type Section = { key: string; label: string; note?: string; items: Photo[
 // The same grouping as the PDF contact sheet: one row per scene (near-duplicates hidden), originals by
 // business, children first, then the unsure ones, then small copies.
 export function sections(photos: Photo[]): Section[] {
-  const keepers = photos.filter((p) => !p.near_duplicate_of);
+  const keepers = photos.filter((p) => !p.near_duplicate_of && !p.dropbox_removed);
   const originals = keepers.filter((p) => p.kind === "camera" && p.usable.web);
   const byDate = (a: Photo, b: Photo) => (a.taken ?? "").localeCompare(b.taken ?? "");
   const out: Section[] = SITES.map((s) => ({
