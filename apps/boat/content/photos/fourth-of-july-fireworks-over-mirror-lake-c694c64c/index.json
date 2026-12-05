@@ -2,6 +2,8 @@
   "name": "Fourth of July fireworks over Mirror Lake",
   "file": "/photos/library/fourth-of-july-fireworks-over-mirror-lake-c694c64c/file.jpg",
   "alt": "Fourth of July fireworks over Mirror Lake, sailboat at the dock",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }

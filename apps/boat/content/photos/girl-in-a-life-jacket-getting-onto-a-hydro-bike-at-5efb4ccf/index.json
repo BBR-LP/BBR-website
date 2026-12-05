@@ -2,6 +2,8 @@
   "name": "Girl in a life jacket getting onto a hydro-bike at the dock (2012-05-13)",
   "file": "/photos/library/girl-in-a-life-jacket-getting-onto-a-hydro-bike-at-5efb4ccf/file.jpg",
   "alt": "Girl in a life jacket getting onto a hydro-bike at the dock",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }
