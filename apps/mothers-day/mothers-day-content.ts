@@ -4,7 +4,7 @@ import keystaticConfig from "./keystatic.config";
 
 // Mother's Day 10K's page. The race itself (date, events, start times, prices, whether registration is
 // open) is read live from RunSignUp (race 180657) by the template; nothing about it is typed here.
-// What the owners change (notice, banner words, questions, story, photos) is read from ./content, edited at
+// What the owners change (notice, banner words, questions, story, merchandise words, photos) is read from ./content, edited at
 // /keystatic. Everything else changes through turph: the page title, main heading, search description
 // (in @bbr/ui), sign-up link, course and email. Facts come from the live page
 // (bre/mothers-day/research/001-content-inventory.md, pulled 2026-10-13); wording is a draft for Greg
@@ -14,6 +14,8 @@ const reader = createReader(process.cwd(), keystaticConfig);
 
 // RunSignUp's current address for the race (the old "mayday10klakeplacid" address still works but is stale).
 const SIGN_UP = "https://runsignup.com/Race/NY/LakePlacid/mothersdayracelakeplacidny";
+// The race's store on RunSignUp (shared/merch-journal/001): the Merchandise section links here.
+const STORE = "https://runsignup.com/Race/Store/NY/LakePlacid/mothersdayracelakeplacidny";
 
 const need = <T>(value: T | null, name: string): T => {
   if (value === null) throw new Error(`Missing content/${name}.json; add it or restore it from git history.`);
@@ -21,7 +23,8 @@ const need = <T>(value: T | null, name: string): T => {
 };
 
 export async function getMothersDayContent(): Promise<SiteContent> {
-  const [notice, banner, faq, story] = await Promise.all([reader.singletons.notice.read(), reader.singletons.banner.read(), reader.singletons.faq.read(), reader.singletons.story.read()]);
+  const [notice, banner, merch, faq, story] = await Promise.all([reader.singletons.notice.read(), reader.singletons.banner.read(), reader.singletons.merch.read(), reader.singletons.faq.read(), reader.singletons.story.read()]);
+  const m = need(merch, "merch");
   const b = need(banner, "banner");
   const f = need(faq, "faq");
   const st = need(story, "story");
@@ -47,6 +50,7 @@ export async function getMothersDayContent(): Promise<SiteContent> {
     raceId: 180657,
     story: { photo: picks.story ?? { brief: "Families, strollers and dogs at the start line" }, title: st.title, body: st.body },
     gallery: { title: "On the trail", photos: pickGallery(photoRecords) },
+    merch: { title: m.title, line: m.line, href: STORE, cta: "Visit the store" },
     location: {
       kind: "course",
       title: "The course",

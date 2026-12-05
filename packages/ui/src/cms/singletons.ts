@@ -8,6 +8,29 @@ import { fields, singleton } from "@keystatic/core";
 const json = { data: "json" } as const;
 const required = { length: { min: 1 } };
 
+// Merchandise (Run and the 10K only, turph 2026-12-05): the headline and the line beside the store button. The store
+// link itself is the race's RunSignUp store and stays in code.
+export function merchSingleton() {
+  return singleton({
+    label: "Merchandise",
+    path: "content/merch",
+    format: json,
+    schema: {
+      title: fields.text({
+        label: "Headline",
+        description: "A few big words. Short.",
+        validation: { length: { min: 1, max: 60 } },
+      }),
+      line: fields.text({
+        label: "Line beside the button",
+        description: "One or two sentences on what's in the store. No prices: the store shows those.",
+        multiline: true,
+        validation: { length: { min: 1, max: 200 } },
+      }),
+    },
+  });
+}
+
 export function commonSingletons(opts: { startLabel: string; startExample: string; endLabel: string; endExample: string }) {
   return {
     // The big headline over the home banner photo and the line under it (turph, 2026-12-05). The small line

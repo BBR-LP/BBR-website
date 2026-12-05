@@ -127,6 +127,38 @@ export function BookBand({ book, href, cta, color, dark, onDark, heading }: { bo
   );
 }
 
+// Merchandise: the race's store on RunSignUp, linked, never sold on the page (design journal 001, principle 9).
+// A panel in the brand's secondary colour (lilac for the 10K, red for the marathon), apart from the dark booking band: the headline large
+// on the left, the line and the button on the right, a ring in the empty corner below the headline as the only
+// decoration (never behind words). On a phone the
+// two halves sit one above the other.
+export function Merch({ merch, color, heading }: { merch: { title: string; line: string; href: string; cta: string }; color: Palette; heading: Heading }) {
+  return (
+    <section id="merch" className="mx-auto max-w-6xl w-full px-4 py-24 scroll-mt-20">
+      <div className="relative overflow-hidden rounded-3xl px-6 pt-12 pb-32 sm:px-12 sm:py-20" style={{ background: color.secondary_subtle }}>
+        <svg aria-hidden className="pointer-events-none absolute -bottom-48 -left-28 h-72 w-72 sm:-bottom-64 sm:-left-24 sm:h-96 sm:w-96" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="38" fill="none" stroke={color.brand_secondary} strokeWidth="10" opacity="0.45" />
+          <circle cx="50" cy="50" r="22" fill="none" stroke={color.brand_secondary} strokeWidth="2" opacity="0.6" />
+        </svg>
+        <div className="relative grid gap-8 md:grid-cols-12 md:items-center">
+          <div className="md:col-span-7">
+            <p className="text-xs sm:text-sm uppercase tracking-widest font-medium" style={{ color: color.secondary_text }}>Merchandise</p>
+            <h2 className="mt-3 text-6xl sm:text-7xl leading-[0.9]" style={heading}>{merch.title}</h2>
+          </div>
+          <div className="md:col-span-5 md:border-l-2 md:pl-8" style={{ borderColor: color.brand_secondary }}>
+            <p className="text-lg leading-relaxed" style={{ color: color.neutral_text }}>{merch.line}</p>
+            <a href={merch.href} target="_blank" rel="noopener" className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-medium transition-opacity hover:opacity-90"
+              style={{ background: color.primary_action, color: color.on_primary }}>
+              {merch.cta}
+              <span aria-hidden>↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // "Open in Maps" for both phones: Apple Maps opens the Maps app on an iPhone, Google Maps on Android.
 export function MapButtons({ place, color }: { place: Place; color: Palette }) {
   const q = encodeURIComponent(place.query);

@@ -53,6 +53,7 @@ export type SiteContent = {
   hero: { photo: Shot; heading: string; headline: string; line: string }; // heading: the one main heading, with the search words
   book?: { title: string; line: string }; // the main-button section right after the hero (rentals; races use raceId)
   story: { photo: Shot; title: string; body: string };
+  merch?: { title: string; line: string; href: string; cta: string }; // the race's store (RunSignUp); Run and the 10K only, after the story
   gallery?: { title: string; photos: Shot[] }; // 3 to 10 photos that turn on their own, right after the booking or race section; not shown when there are none
   rates?: RateTable;
   hours?: { title: string; lines: string[] };

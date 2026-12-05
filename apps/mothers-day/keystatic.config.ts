@@ -1,10 +1,10 @@
 import { config, fields, singleton, collection } from "@keystatic/core";
-import { commonSingletons, keystaticBrand, photoCollection } from "@bbr/ui/cms";
+import { commonSingletons, keystaticBrand, merchSingleton, photoCollection } from "@bbr/ui/cms";
 
 // Mother's Day 10K's editing screen. The race itself (date, events, start times, prices, whether
 // registration is open) is not here: the page reads it from RunSignUp, so there is nothing to type
 // and nothing to go stale. What people change here is the notice, the banner words, the questions and
-// answers, the story and the photos. The page title, the small line above the headline, search description, sign-up link, course and
+// answers, the story, the merchandise words and the photos. The page title, the small line above the headline, search description, sign-up link, course and
 // email stay in code, changed through turph.
 //
 // Saves are commits to BBR-LP/BBR-website. For local testing without GitHub, run with
@@ -22,7 +22,7 @@ export default config({
     // In the order things sit on the page. The race day section needs no entry: it comes from RunSignUp.
     navigation: {
       "Top of the page": ["notice", "banner", "photos"],
-      "Middle of the page": ["story"],
+      "Middle of the page": ["story", "merch"],
       "Bottom of the page": ["faq"],
     },
   },
@@ -33,6 +33,7 @@ export default config({
   singletons: {
     notice,
     banner,
+    merch: merchSingleton(),
     faq: singleton({
       label: "Good to know (questions and answers)",
       path: "content/faq",
