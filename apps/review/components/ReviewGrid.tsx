@@ -15,15 +15,18 @@ const STATE = {
 const niceDate = (t: string | null) =>
   t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "date unknown";
 
-const BANNER_TAB = "banner";
-const CAROUSEL_TAB = "carousel";
+// The page has two steps, always both on screen: sort the photos (Use / Keep off, section by section), then put
+// them on the websites (one business at a time: its banner and its carousel).
+type Step = "sort" | "place";
 // Sites whose page is on the template, so it shows the banner and carousel chosen here; Run will when it moves onto it.
 const ON_TEMPLATE: Site[] = ["boat", "bike", "mothers-day"];
 
 export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]; initial: { choices: Record<string, Decision>; places: Places }; made: string; login?: string }) {
   const [decisions, setDecisions] = useState(initial.choices);
   const [places, setPlaces] = useState(initial.places);
+  const [step, setStep] = useState<Step>("sort");
   const [tab, setTab] = useState(sections[0]?.key ?? "");
+  const [placeSite, setPlaceSite] = useState<Site>(ON_TEMPLATE[0]);
   const [who, setWho] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [error, setError] = useState("");
@@ -45,21 +48,23 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   const all = useMemo(() => [...new Map(sections.flatMap((s) => s.items).map((p) => [p.sha256, p])).values()], [sections]);
   const count = (a: Action) => all.filter((p) => decisions[p.sha256]?.action === a).length;
   const decided = all.filter((p) => decisions[p.sha256]).length;
-  const onBanner = tab === BANNER_TAB;
-  const onCarousel = tab === CAROUSEL_TAB;
-  const banners = SITES.map((site) => {
-    const candidates = bannerCandidates(all, decisions, site);
-    const chosen = places[placeKey(site, "home-banner")];
-    return { site, candidates, current: candidates.find((p) => p.sha256 === chosen?.sha), chosen };
+  // For each business: the photos it can use, its banner and its carousel.
+  const placing = SITES.map((site) => {
+    const candidates = carouselCandidates(all, decisions, site); // every photo chosen Use for it, wide ones first
+    const wide = new Set(bannerCandidates(all, decisions, site).map((p) => p.sha256));
+    const bannerLine = places[placeKey(site, "home-banner")];
+    const carouselLine = places[placeKey(site, "gallery")];
+    const banner = candidates.find((p) => p.sha256 === bannerLine?.sha);
+    const carousel = (carouselLine?.shas ?? []).map((sha) => candidates.find((p) => p.sha256 === sha)).filter((p): p is Item => !!p);
+    return { site, candidates, wide, banner, bannerLine, carousel, carouselLine };
   });
-  const carousels = SITES.map((site) => {
-    const candidates = carouselCandidates(all, decisions, site);
-    const chosen = places[placeKey(site, "gallery")];
-    const current = (chosen?.shas ?? []).map((sha) => candidates.find((p) => p.sha256 === sha)).filter((p): p is Item => !!p);
-    return { site, candidates, current, chosen };
-  });
-  const section = onBanner || onCarousel ? undefined : (sections.find((s) => s.key === tab) ?? sections[0]);
+  const here = placing.find((x) => x.site === placeSite)!;
+  const section = step === "sort" ? (sections.find((s) => s.key === tab) ?? sections[0]) : undefined;
   const shown = section ? section.items.filter((p) => !onlyOpen || !decisions[p.sha256]) : [];
+  const go = (next: Step) => {
+    setStep(next);
+    window.scrollTo({ top: 0 });
+  };
 
   async function decide(p: Item, action: Action, extra: { site?: Site | null; note?: string } = {}) {
     if (!who.trim()) {
@@ -142,7 +147,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
 
   return (
     <div>
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
+      <header className="z-20 border-b border-stone-200 bg-white/95 backdrop-blur sm:sticky sm:top-0">
         <div className="mx-auto max-w-6xl px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -170,41 +175,72 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             </label>
             </div>
           </div>
-          <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuenow={decided} aria-valuemax={all.length}>
-            {bar("use", "bg-emerald-500")}
-            {bar("keep_off", "bg-rose-500")}
-            {bar("unsure", "bg-amber-400")}
-          </div>
-          <nav className="-mx-1 mt-3 flex gap-1 overflow-x-auto pb-1" aria-label="Sections">
-            {sections.map((s) => {
-              const done = s.items.filter((p) => decisions[p.sha256]).length;
-              const on = s.key === section?.key;
+          <nav className="mt-3 grid grid-cols-2 gap-2" aria-label="Steps">
+            {([
+              ["sort", "Step 1", "Sort the photos", `${decided} of ${all.length} chosen`],
+              ["place", "Step 2", "Put them on the websites", `${placing.filter((x) => ON_TEMPLATE.includes(x.site) && x.banner).length} of ${ON_TEMPLATE.length} banners chosen`],
+            ] as const).map(([key, n, label, sub]) => {
+              const on = step === key;
               return (
                 <button
-                  key={s.key}
-                  onClick={() => setTab(s.key)}
+                  key={key}
+                  onClick={() => go(key)}
                   aria-pressed={on}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm ${on ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"}`}
+                  className={`rounded-lg border px-3 py-2 text-left ${on ? "border-sky-800 bg-sky-800 text-white" : "border-stone-300 bg-white"}`}
                 >
-                  {s.label} <span className={on ? "text-stone-300" : "text-stone-500"}>{done}/{s.items.length}</span>
+                  <span className={`block text-xs ${on ? "text-sky-200" : "text-stone-500"}`}>{n}</span>
+                  <span className="block font-semibold leading-tight">{label}</span>
+                  <span className={`block text-xs ${on ? "text-sky-100" : "text-stone-600"}`}>{sub}</span>
                 </button>
               );
             })}
-            <button
-              onClick={() => setTab(BANNER_TAB)}
-              aria-pressed={onBanner}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm ${onBanner ? "border-sky-800 bg-sky-800 text-white" : "border-sky-300 bg-sky-50 text-sky-900"}`}
-            >
-              Choose the banner <span className={onBanner ? "text-sky-200" : "text-sky-700"}>{banners.filter((b) => b.current).length}/{SITES.length}</span>
-            </button>
-            <button
-              onClick={() => setTab(CAROUSEL_TAB)}
-              aria-pressed={onCarousel}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm ${onCarousel ? "border-sky-800 bg-sky-800 text-white" : "border-sky-300 bg-sky-50 text-sky-900"}`}
-            >
-              Choose the carousel <span className={onCarousel ? "text-sky-200" : "text-sky-700"}>{carousels.filter((c) => c.current.length > 0).length}/{SITES.length}</span>
-            </button>
           </nav>
+          {step === "sort" && (
+            <>
+              <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-stone-200" role="progressbar" aria-valuenow={decided} aria-valuemax={all.length}>
+                {bar("use", "bg-emerald-500")}
+                {bar("keep_off", "bg-rose-500")}
+                {bar("unsure", "bg-amber-400")}
+              </div>
+              <nav className="mt-3 flex flex-wrap gap-1.5" aria-label="Sections">
+                {sections.map((s) => {
+                  const done = s.items.filter((p) => decisions[p.sha256]).length;
+                  const on = s.key === section?.key;
+                  return (
+                    <button
+                      key={s.key}
+                      onClick={() => setTab(s.key)}
+                      aria-pressed={on}
+                      className={`rounded-full border px-3 py-1.5 text-sm sm:px-4 sm:py-2 ${on ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"}`}
+                    >
+                      {s.label} <span className={on ? "text-stone-300" : "text-stone-500"}>{done}/{s.items.length}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </>
+          )}
+          {step === "place" && (
+            <nav className="mt-3 flex flex-wrap gap-1.5" aria-label="Businesses">
+              {placing.map((x) => {
+                const on = x.site === placeSite;
+                const later = !ON_TEMPLATE.includes(x.site);
+                return (
+                  <button
+                    key={x.site}
+                    onClick={() => setPlaceSite(x.site)}
+                    aria-pressed={on}
+                    className={`rounded-full border px-3 py-1.5 text-sm sm:px-4 sm:py-2 ${on ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"} ${later && !on ? "text-stone-500" : ""}`}
+                  >
+                    {SITE_NAMES[x.site]}{" "}
+                    <span className={on ? "text-stone-300" : "text-stone-500"}>
+                      {later ? "(later)" : `${x.banner ? "banner ✓" : "no banner"} · ${x.carousel.length}/${CAROUSEL_LIMIT}`}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
         </div>
       </header>
 
@@ -218,141 +254,117 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             )}
           </p>
         )}
-        {onBanner && (
-          <div className="space-y-10">
-            <p className="max-w-3xl text-stone-700">
-              The banner is the big photo at the top of each website&apos;s home page. Pick one per business from the photos you chose Use. Only wide photos are shown here. Choosing another one replaces it.
-            </p>
-            {banners.map(({ site, candidates, current, chosen }) => (
-              <section key={site} aria-labelledby={`banner-${site}`}>
-                <h2 id={`banner-${site}`} className="text-lg font-semibold">{SITE_NAMES[site]}</h2>
-                {!ON_TEMPLATE.includes(site) && (
-                  <p className="mt-1 text-sm text-stone-600">This website does not show a banner from here yet. Your choice is kept for when it does.</p>
-                )}
-                {current ? (
-                  <div className="mt-3 rounded-xl bg-white p-3 ring-2 ring-sky-600">
-                    <p className="text-sm font-semibold text-sky-900">
-                      The banner now · chosen by {chosen!.who}, {new Date(chosen!.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                    </p>
-                    <div className="mt-2 flex items-end gap-3">
-                      <figure className="min-w-0 flex-[3]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/api/thumb/${current.sha256}`} alt={current.scene_text ?? "The chosen banner"} className="aspect-[8/3] w-full rounded-md bg-stone-200 object-cover" />
-                        <figcaption className="mt-1 text-xs text-stone-500">On a computer</figcaption>
-                      </figure>
-                      <figure className="min-w-0 flex-1">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/api/thumb/${current.sha256}`} alt="" className="aspect-[3/4] w-full rounded-md bg-stone-200 object-cover" />
-                        <figcaption className="mt-1 text-xs text-stone-500">On a phone</figcaption>
-                      </figure>
-                    </div>
-                    {!current.scene_text && (
-                      <p className="mt-2 text-sm text-amber-800">This photo has no description yet. It needs one in the editing screen before it can show on the website.</p>
-                    )}
+        {section?.note && <p className="mb-4 max-w-3xl text-stone-700">{section.note}</p>}
+        {step === "place" && (
+          <div className="space-y-8">
+            <h2 className="text-xl font-semibold">{SITE_NAMES[here.site]}</h2>
+            {!ON_TEMPLATE.includes(here.site) && (
+              <p className="text-sm text-stone-600">This website does not show a banner or carousel from here yet. Your choices are kept for when it does.</p>
+            )}
+            <section aria-labelledby="banner-now">
+              <h3 id="banner-now" className="font-semibold">Banner <span className="font-normal text-stone-600">· the big photo at the top of the home page</span></h3>
+              {here.banner ? (
+                <div className="mt-2 max-w-2xl rounded-xl bg-white p-3 ring-2 ring-sky-600">
+                  <p className="text-sm text-sky-900">
+                    Chosen by {here.bannerLine!.who}, {new Date(here.bannerLine!.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  </p>
+                  <div className="mt-2 flex items-end gap-3">
+                    <figure className="min-w-0 flex-[3]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/thumb/${here.banner.sha256}`} alt={here.banner.scene_text ?? "The chosen banner"} className="aspect-[8/3] w-full rounded-md bg-stone-200 object-cover" />
+                      <figcaption className="mt-1 text-xs text-stone-500">On a computer</figcaption>
+                    </figure>
+                    <figure className="min-w-0 flex-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/thumb/${here.banner.sha256}`} alt="" className="aspect-[3/4] w-full rounded-md bg-stone-200 object-cover" />
+                      <figcaption className="mt-1 text-xs text-stone-500">On a phone</figcaption>
+                    </figure>
                   </div>
-                ) : (
-                  <p className="mt-3 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No banner chosen yet.</p>
+                  {!here.banner.scene_text && (
+                    <p className="mt-2 text-sm text-amber-800">This photo has no description yet. It needs one in the editing screen before it can show on the website.</p>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-2 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No banner chosen yet. Choose one from the photos below (only wide photos can be the banner).</p>
+              )}
+            </section>
+            <section aria-labelledby="carousel-now">
+              <h3 id="carousel-now" className="font-semibold">
+                Carousel <span className="font-normal text-stone-600">· the photos that turn on their own, below the booking section · {here.carousel.length} of {CAROUSEL_LIMIT} chosen</span>
+              </h3>
+              <ul className="mt-2 grid max-w-2xl grid-cols-5 gap-2">
+                {Array.from({ length: CAROUSEL_LIMIT }, (_, i) => here.carousel[i]).map((p, i) =>
+                  p ? (
+                    <li key={p.sha256}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A carousel photo"} className="aspect-[4/3] w-full rounded-md bg-stone-200 object-cover ring-2 ring-sky-600" />
+                    </li>
+                  ) : (
+                    <li key={`empty-${i}`} className="aspect-[4/3] rounded-md border border-dashed border-stone-300" aria-label="Empty place" />
+                  ),
                 )}
-                {candidates.length === 0 ? (
-                  <p className="mt-3 text-sm text-stone-600">No wide photos have been chosen Use for this business yet. Choose some in its own tab first.</p>
-                ) : (
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {candidates.map((p) => {
-                      const on = p.sha256 === current?.sha256;
-                      return (
-                        <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${on ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
-                          <button className="block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A banner choice"} loading="lazy" className="aspect-[8/3] w-full object-cover" />
-                          </button>
-                          <div className="space-y-2 p-3">
-                            <p className="text-sm font-semibold">
-                              {niceDate(p.taken)}
-                              {p.hero && <span className="ml-2 rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">good for a big banner</span>}
-                            </p>
-                            {p.scene_text && <p className="text-sm text-stone-700">{p.scene_text}</p>}
+              </ul>
+              {here.carouselLine && here.carousel.length > 0 && (
+                <p className="mt-1 text-xs text-stone-500">Last changed by {here.carouselLine.who}, {new Date(here.carouselLine.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
+              )}
+            </section>
+            <section aria-labelledby="use-photos">
+              <h3 id="use-photos" className="font-semibold">
+                Photos chosen Use for this business <span className="font-normal text-stone-600">· {here.candidates.length}</span>
+              </h3>
+              {here.candidates.length === 0 ? (
+                <p className="mt-2 text-sm text-stone-600">
+                  None yet.{" "}
+                  <button className="font-semibold underline" onClick={() => { setTab(here.site); go("sort"); }}>Sort {SITE_NAMES[here.site]}&apos;s photos first</button>.
+                </p>
+              ) : (
+                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {here.candidates.map((p) => {
+                    const isBanner = p.sha256 === here.banner?.sha256;
+                    const inCarousel = here.carousel.some((x) => x.sha256 === p.sha256);
+                    const full = here.carousel.length >= CAROUSEL_LIMIT;
+                    const canBanner = here.wide.has(p.sha256);
+                    return (
+                      <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${isBanner || inCarousel ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
+                        <button className="block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A photo chosen Use"} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                        </button>
+                        <div className="space-y-2 p-3">
+                          <p className="text-sm font-semibold">
+                            {niceDate(p.taken)}
+                            {p.hero && <span className="ml-2 rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">good for a big banner</span>}
+                          </p>
+                          {p.scene_text && <p className="text-sm text-stone-700">{p.scene_text}</p>}
+                          <div className="grid grid-cols-2 gap-2">
+                            {canBanner ? (
+                              <button
+                                disabled={isBanner || saving === p.sha256}
+                                aria-pressed={isBanner}
+                                onClick={() => makeBanner(p, here.site)}
+                                className={`min-h-12 rounded-lg border px-2 py-2 text-sm font-semibold ${isBanner ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
+                              >
+                                {isBanner ? "✓ The banner" : "Make this the banner"}
+                              </button>
+                            ) : (
+                              <p className="flex min-h-12 items-center justify-center rounded-lg bg-stone-50 px-2 text-center text-xs text-stone-500">Too narrow for the banner</p>
+                            )}
                             <button
-                              disabled={on || saving === p.sha256}
-                              aria-pressed={on}
-                              onClick={() => makeBanner(p, site)}
-                              className={`min-h-12 w-full rounded-lg border px-3 py-2.5 text-sm font-semibold ${on ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
+                              disabled={saving === p.sha256 || (!inCarousel && full)}
+                              aria-pressed={inCarousel}
+                              onClick={() => toggleCarousel(p, here.site, here.carousel)}
+                              className={`min-h-12 rounded-lg border px-2 py-2 text-sm font-semibold disabled:opacity-50 ${inCarousel ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
                             >
-                              {on ? "✓ The banner" : "Make this the banner"}
+                              {inCarousel ? "✓ In the carousel · take out" : full ? `Carousel is full (${CAROUSEL_LIMIT})` : "Add to the carousel"}
                             </button>
                           </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            ))}
-          </div>
-        )}
-        {section?.note && <p className="mb-4 max-w-3xl text-stone-700">{section.note}</p>}
-        {onCarousel && (
-          <div className="space-y-10">
-            <p className="max-w-3xl text-stone-700">
-              The carousel is the row of photos that turns on its own, just below the booking section of each website. Pick up to {CAROUSEL_LIMIT} per business from the photos you chose Use. Tap a photo&apos;s button again to take it out.
-            </p>
-            {carousels.map(({ site, candidates, current, chosen }) => {
-              const full = current.length >= CAROUSEL_LIMIT;
-              return (
-                <section key={site} aria-labelledby={`carousel-${site}`}>
-                  <h2 id={`carousel-${site}`} className="text-lg font-semibold">
-                    {SITE_NAMES[site]} <span className="text-sm font-normal text-stone-600">· {current.length} of {CAROUSEL_LIMIT} chosen</span>
-                  </h2>
-                  {!ON_TEMPLATE.includes(site) && (
-                    <p className="mt-1 text-sm text-stone-600">This website does not show a carousel from here yet. Your choice is kept for when it does.</p>
-                  )}
-                  {current.length > 0 ? (
-                    <div className="mt-3 rounded-xl bg-white p-3 ring-2 ring-sky-600">
-                      <p className="text-sm font-semibold text-sky-900">
-                        In the carousel now · last changed by {chosen!.who}, {new Date(chosen!.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                      </p>
-                      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                        {current.map((p) => (
-                          <li key={p.sha256}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A carousel photo"} className="aspect-[4/3] w-full rounded-md bg-stone-200 object-cover" />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    <p className="mt-3 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No carousel photos chosen yet.</p>
-                  )}
-                  {candidates.length === 0 ? (
-                    <p className="mt-3 text-sm text-stone-600">No photos have been chosen Use for this business yet. Choose some in its own tab first.</p>
-                  ) : (
-                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                      {candidates.map((p) => {
-                        const on = current.some((x) => x.sha256 === p.sha256);
-                        return (
-                          <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${on ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
-                            <button className="block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A carousel choice"} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                            </button>
-                            <div className="space-y-2 p-3">
-                              <p className="text-sm font-semibold">{niceDate(p.taken)}</p>
-                              <button
-                                disabled={saving === p.sha256 || (!on && full)}
-                                aria-pressed={on}
-                                onClick={() => toggleCarousel(p, site, current)}
-                                className={`min-h-12 w-full rounded-lg border px-3 py-2.5 text-sm font-semibold disabled:opacity-50 ${on ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
-                              >
-                                {on ? "✓ In the carousel · take out" : full ? `Carousel is full (${CAROUSEL_LIMIT})` : "Add to the carousel"}
-                              </button>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </div>
         )}
         {section && (<>
@@ -448,6 +460,14 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             );
           })}
         </div>
+        {(SITES as readonly string[]).includes(section.key) && (
+          <button
+            onClick={() => { setPlaceSite(section.key as Site); go("place"); }}
+            className="mt-6 w-full rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-left font-semibold text-sky-900 sm:w-auto"
+          >
+            Next: {section.label}&apos;s banner and carousel →
+          </button>
+        )}
         </>)}
         <p className="mt-8 text-xs text-stone-500">Sorted {new Date(made).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}. Every choice is saved as you tap, with your name and the time.</p>
       </main>
