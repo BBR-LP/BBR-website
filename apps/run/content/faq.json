@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "q": "Is it a Boston Marathon qualifier?",
+      "a": "Yes. The race is USATF sanctioned and the course is certified."
+    },
+    {
+      "q": "How old do I have to be?",
+      "a": "The marathon is for ages 16 and up, the half marathon for 13 and up, and the 10K for 10 and up. Anyone under 18 on race day needs a parent or guardian to sign a waiver at athlete check-in."
+    },
+    {
+      "q": "Can I walk it?",
+      "a": "Yes. Register as an official runner and race-walk the course. The six-hour limit is strictly enforced, and walkers make way for runners. Everyone who finishes inside the limit gets a medal."
+    },
+    {
+      "q": "Can I switch races?",
+      "a": "Email info@lakeplacidmarathon.com with your full name, age and address. Moving up from the half to the marathon costs extra. There is no refund for moving down to a shorter race."
+    },
+    {
+      "q": "Can I defer or transfer my entry?",
+      "a": "No. We don't offer deferrals, transfers or bib resales, and there is no waiting list. If you can't make it, we hope you'll join us next year."
+    },
+    {
+      "q": "What do I need at check-in?",
+      "a": "A photo ID, such as a driver's license or student ID. You pick up your race bib, timing chip and athlete bag."
+    },
+    {
+      "q": "Can I bring my dog or a stroller?",
+      "a": "Strollers, yes: the race is stroller-friendly. We love dogs, but for everyone's safety they can't be on the course."
+    },
+    {
+      "q": "Are headphones allowed?",
+      "a": "Yes."
+    },
+    {
+      "q": "What happens at the finish?",
+      "a": "Every finisher gets a medal, then food and cold water in the finisher tent. There is a first aid tent in the finish area. Awards go to the top 5 men and women overall in the marathon and half, and the top 3 in each age group. The 10K awards the top 5 overall."
+    },
+    {
+      "q": "Is there a race for kids?",
+      "a": "Yes. The Children's Run is on race day, after the main races, with courses of different lengths for kids of all ages. Every child earns their own Lake Placid Marathon medal."
+    },
+    {
+      "q": "Where can I find results?",
+      "a": "Tracking and results are on Sportstats: sportstats.one/event/lake-placid-marathon."
+    }
+  ]
+}

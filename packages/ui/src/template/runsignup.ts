@@ -53,8 +53,8 @@ export async function getRace(raceId: number): Promise<Race | null> {
       events: (race.events as ApiEvent[]).map((e) => {
         const start = parse(e.start_time);
         return {
-          // "Marathon: Sunday, June 13, 2027" -> "Marathon"; "Mothers Day 10K Race" -> "10K"
-          name: e.name.split(":")[0].replace(/^Mothers Day\s+|\s+Race$/gi, "").trim(),
+          // "Marathon: Sunday, June 13, 2027" -> "Marathon"; "Mothers Day 10K Race" -> "10K"; "1/2 Marathon" -> "Half Marathon"
+          name: e.name.split(":")[0].replace(/^Mothers Day\s+|\s+Race$/gi, "").trim().replace(/^1\/2\s+Marathon$/i, "Half Marathon"),
           date: start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
           start: start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
           fee: currentFee(e.registration_periods),
