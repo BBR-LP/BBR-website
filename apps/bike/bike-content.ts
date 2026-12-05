@@ -60,7 +60,7 @@ export async function getBikeContent(): Promise<SiteContent> {
   const lowest = (list: typeof rows) => (list.length ? Math.min(...list.map((x) => x.prices[0])) : undefined);
   const fromE = lowest(rows.filter((x) => x.electric));
   const fromR = lowest(rows.filter((x) => !x.electric));
-  const from = [fromE !== undefined && `E-bikes from $${fromE}`, fromR !== undefined && `regular bikes from $${fromR}`].filter(Boolean).join(", ");
+  const from = [fromE !== undefined && `E-bikes from $${fromE}`, fromR !== undefined && `human powered bikes from $${fromR}`].filter(Boolean).join(", ");
 
   const seasonQuestion = {
     q: "When does the season start and end?",
