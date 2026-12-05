@@ -2,15 +2,15 @@
   "items": [
     {
       "q": "Can kids run?",
-      "a": "Children of all ages are welcome. Kids under 13 must run with a parent, and a parent signs the waiver for every child who takes part."
+      "a": "Children of all ages are welcome. Kids under 13 must run with a parent or guardian.  The parent or guardian must sign a waiver for every child who participates in the race."
     },
     {
       "q": "Can I run with my dog?",
-      "a": "Yes, in the 5K. Please bring a non-retractable leash and your own waste bags to keep the trail clean. For everyone's safety, children under 13 can't run with a pet, on a leash or not."
+      "a": "Yes, in the 5K. Please bring a non-retractable leash and your own waste bags to keep the trail clean. For everyone's safety, children under 13 may not run with a pet, with or without a leash."
     },
     {
       "q": "Is there something for kids who aren't running?",
-      "a": "There is a play area with a self-supervised bounce house, and the mechanical bull may be back. It isn't an official childcare service, so please plan who is watching your kids while you're on the course."
+      "a": "There is a play area with a self-supervised bounce house, and the mechanical bull may be back. It isn't an official childcare service, so please have someone to watch your children if you are on the course.  "
     },
     {
       "q": "Where do I park?",
@@ -21,8 +21,8 @@
       "a": "No. To cut down on waste, the aid station and the finish line are cup-less. Please bring a reusable bottle or a hydration pack."
     },
     {
-      "q": "How do the awards work?",
-      "a": "Awards go by age group. In the 10K the groups are Youth (up to 20), Open (21 to 45) and Masters (46 and up), and the non-binary category has no age groups. The 5K has its own groups, with and without dogs, listed on the sign-up page. Flowers go to the top three mothers in each division."
+      "q": "Are there awards for race participants?",
+      "a": "For the 10K Race, top finishers in each age group are recognized as follows: Youth (up to 20 years of age), Open (21 to 45) and Masters (46 and older). Top finishers in the non-binary category are also recognized; however, this category is not broken down by age groups.  \n\nTo honor participating Mother's, flowers are awarded to the top three moms in each division. "
     },
     {
       "q": "Where does the money go?",
