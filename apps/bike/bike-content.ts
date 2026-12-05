@@ -2,7 +2,7 @@ import { createReader } from "@keystatic/core/reader";
 import { pickGallery, pickPhotos, readPhotoRecords, type SiteContent } from "@bbr/ui";
 import keystaticConfig from "./keystatic.config";
 
-// Bike Lake Placid's page. What the owners change (notice, season, hours, rates, questions, phone,
+// Bike Lake Placid's page. What the owners change (notice, banner words, season, hours, rates, questions, phone,
 // story) is read from ./content, edited at /keystatic. Everything else is here and changes through
 // turph: page title, main heading and search description (in @bbr/ui), booking link, layout,
 // photos, address and email. Facts come from the live site (pulled 2026-10-13,
@@ -30,8 +30,9 @@ function to24h(text: string): string | undefined {
 }
 
 export async function getBikeContent(): Promise<SiteContent> {
-  const [notice, season, hours, rates, faq, contact, story] = await Promise.all([
+  const [notice, banner, season, hours, rates, faq, contact, story] = await Promise.all([
     reader.singletons.notice.read(),
+    reader.singletons.banner.read(),
     reader.singletons.season.read(),
     reader.singletons.hours.read(),
     reader.singletons.rates.read(),
@@ -39,6 +40,7 @@ export async function getBikeContent(): Promise<SiteContent> {
     reader.singletons.contact.read(),
     reader.singletons.story.read(),
   ]);
+  const b = need(banner, "banner");
   const s = need(season, "season");
   const h = need(hours, "hours");
   const r = need(rates, "rates");
@@ -91,8 +93,8 @@ export async function getBikeContent(): Promise<SiteContent> {
     hero: {
       photo: picks["home-banner"] ?? photo("cyclist-on-rail-trail", "A rider on the rail trail toward the shop"),
       heading: "Rail trail bike rentals in Lake Placid",
-      headline: "The easiest way to see the Adirondacks.",
-      line: "E-bikes for the Adirondack Rail Trail, right from our door. Regular bikes too.",
+      headline: b.headline,
+      line: b.line,
     },
     book: {
       title: "Book your bikes",

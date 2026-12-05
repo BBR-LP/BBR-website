@@ -2,7 +2,7 @@ import { createReader } from "@keystatic/core/reader";
 import { pickGallery, pickPhotos, readPhotoRecords, type SiteContent } from "@bbr/ui";
 import keystaticConfig from "./keystatic.config";
 
-// Mirror Lake Boat Rental's page. What the owners change (notice, season, hours, prices, questions,
+// Mirror Lake Boat Rental's page. What the owners change (notice, banner words, season, hours, prices, questions,
 // phone, story) is read from ./content, edited at /keystatic. Everything else is here and changes
 // through turph: the page title and heading and search description (in @bbr/ui), booking link,
 // layout, photos, address and email. Facts come from the live site (pulled 2026-10-13,
@@ -21,8 +21,9 @@ const need = <T>(value: T | null, name: string): T => {
 };
 
 export async function getBoatContent(): Promise<SiteContent> {
-  const [notice, season, hours, prices, faq, contact, story] = await Promise.all([
+  const [notice, banner, season, hours, prices, faq, contact, story] = await Promise.all([
     reader.singletons.notice.read(),
+    reader.singletons.banner.read(),
     reader.singletons.season.read(),
     reader.singletons.hours.read(),
     reader.singletons.prices.read(),
@@ -30,6 +31,7 @@ export async function getBoatContent(): Promise<SiteContent> {
     reader.singletons.contact.read(),
     reader.singletons.story.read(),
   ]);
+  const b = need(banner, "banner");
   const s = need(season, "season");
   const h = need(hours, "hours");
   const p = need(prices, "prices");
@@ -72,8 +74,8 @@ export async function getBoatContent(): Promise<SiteContent> {
     hero: {
       photo: picks["home-banner"] ?? photo("lake-landscape", "Mirror Lake and the High Peaks, paddlers out"),
       heading: "Mirror Lake boat rentals on Main Street",
-      headline: "The calmest hour on Mirror Lake.",
-      line: "Kayaks, canoes, paddle boards, row boats, sail and electric boats, steps from Main Street.",
+      headline: b.headline,
+      line: b.line,
     },
     book: { title: "Get out on the water", line: `Boats from $${low} an hour. No reservation needed: walk down to the dock, or book ahead to pay by card.` },
     story: { photo: picks.story ?? photo("attachment-9-wide", "The lawn and dock next to Brewster Park"), title: st.title, body: st.body },

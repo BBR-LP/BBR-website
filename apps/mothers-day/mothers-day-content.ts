@@ -4,7 +4,7 @@ import keystaticConfig from "./keystatic.config";
 
 // Mother's Day 10K's page. The race itself (date, events, start times, prices, whether registration is
 // open) is read live from RunSignUp (race 180657) by the template; nothing about it is typed here.
-// What the owners change (notice, questions, story, photos) is read from ./content, edited at
+// What the owners change (notice, banner words, questions, story, photos) is read from ./content, edited at
 // /keystatic. Everything else changes through turph: the page title, main heading, search description
 // (in @bbr/ui), sign-up link, course and email. Facts come from the live page
 // (bre/mothers-day/research/001-content-inventory.md, pulled 2026-10-13); wording is a draft for Greg
@@ -21,7 +21,8 @@ const need = <T>(value: T | null, name: string): T => {
 };
 
 export async function getMothersDayContent(): Promise<SiteContent> {
-  const [notice, faq, story] = await Promise.all([reader.singletons.notice.read(), reader.singletons.faq.read(), reader.singletons.story.read()]);
+  const [notice, banner, faq, story] = await Promise.all([reader.singletons.notice.read(), reader.singletons.banner.read(), reader.singletons.faq.read(), reader.singletons.story.read()]);
+  const b = need(banner, "banner");
   const f = need(faq, "faq");
   const st = need(story, "story");
 
@@ -40,8 +41,8 @@ export async function getMothersDayContent(): Promise<SiteContent> {
     hero: {
       photo: picks["home-banner"] ?? { brief: "Runners on the Adirondack Rail Trail on a spring morning" },
       heading: "Mother's Day 10K and 5K on the Adirondack Rail Trail, Lake Placid",
-      headline: "Run the Rail Trail the day before Mother's Day.",
-      line: "A 10K and a 5K, out and back from Bike Lake Placid, with food, drink, music and awards at the finish.",
+      headline: b.headline,
+      line: b.line,
     },
     raceId: 180657,
     story: { photo: picks.story ?? { brief: "Families, strollers and dogs at the start line" }, title: st.title, body: st.body },

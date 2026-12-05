@@ -3,13 +3,13 @@ import { commonSingletons, keystaticBrand, photoCollection } from "@bbr/ui/cms";
 
 // Mother's Day 10K's editing screen. The race itself (date, events, start times, prices, whether
 // registration is open) is not here: the page reads it from RunSignUp, so there is nothing to type
-// and nothing to go stale. What people change here is the notice, the questions and answers, the
-// story and the photos. The page title, main heading, search description, sign-up link, course and
+// and nothing to go stale. What people change here is the notice, the banner words, the questions and
+// answers, the story and the photos. The page title, the small line above the headline, search description, sign-up link, course and
 // email stay in code, changed through turph.
 //
 // Saves are commits to BBR-LP/BBR-website. For local testing without GitHub, run with
 // NEXT_PUBLIC_KEYSTATIC_STORAGE=local: edits write to the content folder on disk and nothing is committed.
-const { notice } = commonSingletons({ startLabel: "", startExample: "", endLabel: "", endExample: "" });
+const { notice, banner } = commonSingletons({ startLabel: "", startExample: "", endLabel: "", endExample: "" });
 const required = { length: { min: 1 } };
 
 export default config({
@@ -21,7 +21,7 @@ export default config({
     brand: keystaticBrand("mothers-day"),
     // In the order things sit on the page. The race day section needs no entry: it comes from RunSignUp.
     navigation: {
-      "Top of the page": ["notice", "photos"],
+      "Top of the page": ["notice", "banner", "photos"],
       "Middle of the page": ["story"],
       "Bottom of the page": ["faq"],
     },
@@ -32,6 +32,7 @@ export default config({
   },
   singletons: {
     notice,
+    banner,
     faq: singleton({
       label: "Good to know (questions and answers)",
       path: "content/faq",

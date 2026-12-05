@@ -24,7 +24,7 @@ export default config({
     // In the order things sit on the page, so the list reads like scrolling down it. Photos come second
     // because the home banner is the next thing on the page; every other picture is chosen there too.
     navigation: {
-      "Top of the page": ["notice", "photos"],
+      "Top of the page": ["notice", "banner", "photos"],
       "Middle of the page": ["story"],
       "Prices and hours": ["prices", "hours", "season"],
       "Bottom of the page": ["faq", "contact"],

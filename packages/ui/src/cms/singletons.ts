@@ -1,7 +1,7 @@
 import { fields, singleton } from "@keystatic/core";
 
 // The editing-screen settings every rental site shares (bre/shared/cms-journal/004): the notice at
-// the top, season, questions and answers, phone number, and the story. Each
+// the top, the banner words, season, questions and answers, phone number, and the story. Each
 // app adds its own hours and prices. Email stays out: it is not editable (turph, 2026-10-16).
 // Files land in the app's content folder, e.g. content/notice.json.
 
@@ -10,6 +10,26 @@ const required = { length: { min: 1 } };
 
 export function commonSingletons(opts: { startLabel: string; startExample: string; endLabel: string; endExample: string }) {
   return {
+    // The big headline over the home banner photo and the line under it (turph, 2026-12-05). The small line
+    // above the headline names the business for search engines and stays in code.
+    banner: singleton({
+      label: "Banner words",
+      path: "content/banner",
+      format: json,
+      schema: {
+        headline: fields.text({
+          label: "Headline",
+          description: "The big words over the banner photo. Short: one sentence.",
+          validation: { length: { min: 1, max: 80 } },
+        }),
+        line: fields.text({
+          label: "Line under the headline",
+          description: "One sentence saying what you offer.",
+          multiline: true,
+          validation: { length: { min: 1, max: 200 } },
+        }),
+      },
+    }),
     notice: singleton({
       label: "Notice at the top of the page",
       path: "content/notice",
