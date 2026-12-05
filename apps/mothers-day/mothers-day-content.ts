@@ -67,5 +67,6 @@ export async function getMothersDayContent(): Promise<SiteContent> {
     goodToKnow: f.items.map((i) => ({ q: i.q, a: i.a })),
     // The email is not editable (turph, 2026-10-16): it stays here. The only address on the old page.
     contact: { email: "info@lakeplacidmarathon.com" },
+    social: { facebook: "https://www.facebook.com/profile.php?id=61573946100525" }, // no Instagram yet
   };
 }
