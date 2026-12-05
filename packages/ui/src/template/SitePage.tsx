@@ -58,7 +58,7 @@ export async function SitePage({ slug, content: c }: { slug: SiteSlug; content: 
         </div>
       </section>
 
-      <Footer site={site} contact={c.contact} address={c.business && `${c.business.address.street}, ${c.business.address.city}, ${c.business.address.state} ${c.business.address.zip}`} dark={dark} />
+      <Footer site={site} contact={c.contact} social={c.social} address={c.business && `${c.business.address.street}, ${c.business.address.city}, ${c.business.address.state} ${c.business.address.zip}`} dark={dark} />
     </div>
   );
 }

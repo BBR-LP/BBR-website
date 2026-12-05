@@ -271,7 +271,28 @@ export function SisterSite({ site, color }: { site: SiteInfo; color: Palette }) 
 
 // Contact on a solid background, each item a big tap target that does the thing:
 // call, open the map, or start an email.
-export function Footer({ site, contact, address, dark }: { site: SiteInfo; contact: SiteContent["contact"]; address?: string; dark: string }) {
+// Facebook and Instagram, drawn as plain outline marks in the footer's own colour (not the companies' full-colour logos).
+const SOCIAL = [
+  {
+    key: "facebook" as const,
+    name: "Facebook",
+    icon: <path d="M14 8.5h2.5V5H14c-2.5 0-4 1.6-4 4.1V11H7.5v3.5H10V21h3.5v-6.5H16l.5-3.5h-3V9.4c0-.6.3-.9.9-.9Z" fill="currentColor" />,
+  },
+  {
+    key: "instagram" as const,
+    name: "Instagram",
+    icon: (
+      <g fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="4" y="4" width="16" height="16" rx="4.5" />
+        <circle cx="12" cy="12" r="3.8" />
+        <circle cx="17" cy="7" r="0.6" fill="currentColor" stroke="none" />
+      </g>
+    ),
+  },
+];
+
+export function Footer({ site, contact, social, address, dark }: { site: SiteInfo; contact: SiteContent["contact"]; social?: SiteContent["social"]; address?: string; dark: string }) {
+  const accounts = SOCIAL.filter((s) => social?.[s.key]);
   const actions = [
     contact.phone && { label: "Call", value: contact.phone, href: `tel:+1${contact.phone.replace(/\D/g, "")}` },
     address && { label: "Directions", value: address, href: `https://maps.google.com/?q=${encodeURIComponent(address)}` },
@@ -290,12 +311,26 @@ export function Footer({ site, contact, address, dark }: { site: SiteInfo; conta
             </a>
           ))}
         </div>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 text-sm opacity-70">
-          <span>© <CurrentYear /> {site.name}</span>
+        {/* The bottom row: who it is on the left, the business's accounts in the middle, the way in for staff on the
+            right. On a phone the three stack, the icons first so they are easy to reach. */}
+        <div className="mt-10 flex flex-col items-center gap-5 text-sm sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-6">
+          {accounts.length > 0 && (
+            <ul className="flex gap-3 sm:col-start-2 sm:row-start-1" aria-label={`${site.name} elsewhere`}>
+              {accounts.map((s) => (
+                <li key={s.key}>
+                  <a href={social![s.key]} target="_blank" rel="noopener" aria-label={`${site.name} on ${s.name}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>{s.icon}</svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <span className="opacity-70 sm:col-start-1 sm:row-start-1 sm:justify-self-start">© <CurrentYear /> {site.name}</span>
           {/* The owners' way into the editing screen, so nobody needs a bookmark (turph, 2026-10-16). Every
               template site has one. It goes to /edit (emailed-link sign-in, then the editing screen) in a new tab, so
               the site stays open behind it. Not followed by crawlers; leave it out of click tracking. */}
-          <a href="/edit" target="_blank" rel="nofollow noopener" data-untracked className="inline-block py-2 underline underline-offset-4 hover:opacity-100">Staff login</a>
+          <a href="/edit" target="_blank" rel="nofollow noopener" data-untracked className="inline-block py-2 underline underline-offset-4 opacity-70 hover:opacity-100 sm:col-start-3 sm:row-start-1 sm:justify-self-end">Staff login</a>
         </div>
       </div>
     </footer>

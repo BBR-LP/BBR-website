@@ -11,6 +11,7 @@ const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 
 export function structuredData(site: SiteInfo, c: SiteContent, race: Race | null): object[] {
   const b = c.business;
+  const sameAs = [c.social?.instagram, c.social?.facebook].filter((u): u is string => !!u);
   if (b) {
     return [{
       "@context": "https://schema.org",
@@ -25,7 +26,7 @@ export function structuredData(site: SiteInfo, c: SiteContent, race: Race | null
       ...(b.geo && { geo: { "@type": "GeoCoordinates", latitude: b.geo.lat, longitude: b.geo.lng } }),
       ...(b.priceRange && { priceRange: b.priceRange }),
       ...(b.hours && { openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: DAYS, opens: b.hours.opens, closes: b.hours.closes } }),
-      ...(b.sameAs && { sameAs: b.sameAs }),
+      ...(sameAs.length > 0 && { sameAs }),
     }];
   }
   if (!race) return [];
@@ -44,7 +45,7 @@ export function structuredData(site: SiteInfo, c: SiteContent, race: Race | null
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: place,
-    organizer: { "@type": "Organization", name: site.name, email: c.contact.email },
+    organizer: { "@type": "Organization", name: site.name, email: c.contact.email, ...(sameAs.length > 0 && { sameAs }) },
     ...(e.fee && {
       offers: {
         "@type": "Offer",

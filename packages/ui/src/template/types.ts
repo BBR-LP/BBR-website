@@ -38,7 +38,6 @@ export type Business = {
   geo?: { lat: number; lng: number };
   priceRange?: string;
   hours?: { opens: string; closes: string }; // every day
-  sameAs?: string[]; // social accounts
 };
 
 // One site's page. Words, prices, hours, photos and details; the shared template does the rest.
@@ -62,4 +61,5 @@ export type SiteContent = {
   location: Location;
   goodToKnow: { q: string; a: string }[];
   contact: { phone?: string; email: string }; // the footer's address comes from `business`
+  social?: { facebook?: string; instagram?: string }; // the business's accounts: icons in the footer, and the same links for search engines
 };

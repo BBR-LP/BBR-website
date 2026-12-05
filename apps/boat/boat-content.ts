@@ -92,8 +92,8 @@ export async function getBoatContent(): Promise<SiteContent> {
       address: { street: "2403 Main St", city: "Lake Placid", state: "NY", zip: "12946" },
       geo: { lat: 44.2914231, lng: -73.9846079 }, // from the current site's map pin
       priceRange: low === high ? `$${low} per hour` : `$${low}–$${high} per hour`,
-      sameAs: ["https://www.instagram.com/mirrorlake_boatrental/", "https://www.facebook.com/MLBoatRental/"],
     },
+    social: { facebook: "https://www.facebook.com/MLBoatRental/", instagram: "https://www.instagram.com/mirrorlake_boatrental/" },
     location: {
       kind: "facility",
       title: "Find the dock",

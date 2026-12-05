@@ -114,8 +114,8 @@ export async function getBikeContent(): Promise<SiteContent> {
       address: { street: "455 Old Military Rd", city: "Lake Placid", state: "NY", zip: "12946" },
       priceRange: `$${Math.min(...all)}–$${Math.max(...all)}`,
       ...(opens24 && closes24 && { hours: { opens: opens24, closes: closes24 } }),
-      sameAs: ["https://www.instagram.com/bikelakeplacid/", "https://www.facebook.com/profile.php?id=61557553976954"],
     },
+    social: { facebook: "https://www.facebook.com/profile.php?id=61557553976954", instagram: "https://www.instagram.com/bikelakeplacid/" },
     location: {
       kind: "facility",
       title: "Find the shop",
