@@ -32,6 +32,30 @@ export type Photo = {
 export type Action = "use" | "keep_off" | "unsure" | "clear";
 export type Decision = { at: string; who: string; sha: string; action: Action; site?: Site | null; note?: string; children_ok?: boolean; by?: string };
 
+// A place on a site's page a photo is chosen for. Same words as the editing screen's "Where to use it"
+// (packages/ui/src/template/photo-slots.ts); photo-tools publish ticks it on the photo's record. Only the
+// banner for now; the season cards and story photo can be added here later.
+export const SLOTS = ["home-banner"] as const;
+export type Slot = (typeof SLOTS)[number];
+// "This photo goes in this slot", one more line in the same log. The latest per site and slot wins:
+// "boat/home-banner" -> the line that chose it.
+export type Placement = { at: string; who: string; sha: string; action: "place"; site: Site; slot: Slot; by?: string };
+export type Places = Record<string, Placement>;
+export const placeKey = (site: Site, slot: Slot) => `${site}/${slot}`;
+
+// Banner candidates for one business: photos chosen "Use" for it, camera originals, wider than tall.
+// The ones the sort thought good for a big banner come first, then the newest.
+export function bannerCandidates<P extends Pick<Photo, "sha256" | "kind" | "width" | "height" | "hero" | "taken" | "near_duplicate_of">>(
+  photos: P[],
+  choices: Record<string, Decision>,
+  site: Site,
+): P[] {
+  return photos
+    .filter((p) => !p.near_duplicate_of && p.kind === "camera" && p.width > p.height)
+    .filter((p) => choices[p.sha256]?.action === "use" && choices[p.sha256]?.site === site)
+    .sort((a, b) => Number(b.hero) - Number(a.hero) || (b.taken ?? "").localeCompare(a.taken ?? ""));
+}
+
 export type Section = { key: string; label: string; note?: string; items: Photo[] };
 
 // The same grouping as the PDF contact sheet: one row per scene (near-duplicates hidden), originals by

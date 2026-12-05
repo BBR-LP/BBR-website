@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { baseUrl, dataRepo, ghApp, githubConfigured } from "./github";
 import { allowedEmails } from "./magic";
-import type { Decision, Photo } from "./types";
+import { placeKey, type Decision, type Photo, type Placement, type Places } from "./types";
 
 // The review page's data. Two ways to run it, and nothing is served unless one is configured:
 //   local   REVIEW_MODE=local + REVIEW_DATA_DIR: a folder from photo-tools (no sign-in; for trying it on one machine)
@@ -24,24 +24,29 @@ export class NoBatch extends Error {}
 export type Batch = { made: string; photos: Photo[] };
 export type Store = {
   loadBatch(): Promise<Batch>;
-  readDecisions(): Promise<Record<string, Decision>>;
-  appendDecision(d: Decision, label: string): Promise<void>;
+  readDecisions(): Promise<Folded>;
+  appendDecision(d: Decision | Placement, label: string): Promise<void>;
 };
 
 // Every selection is one line in an append-only log: who, when, what. Nothing is ever rewritten.
-// The latest line per photo wins; a "clear" removes the choice.
-export function fold(lines: string[]): Record<string, Decision> {
+// The latest line per photo wins; a "clear" removes the choice. A "place" line (this photo is the banner)
+// is kept apart: the latest per site and slot wins, and it leaves the photo's Use choice as it was.
+export type Folded = { choices: Record<string, Decision>; places: Places };
+export function fold(lines: string[]): Folded {
   const all = lines
     .map((l) => l.trim())
     .filter(Boolean)
-    .map((l) => JSON.parse(l) as Decision)
+    .map((l) => JSON.parse(l) as Decision | Placement)
     .sort((a, b) => a.at.localeCompare(b.at));
-  const state: Record<string, Decision> = {};
+  const choices: Record<string, Decision> = {};
+  const places: Places = {};
   for (const d of all) {
-    if (d.action === "clear") delete state[d.sha];
-    else state[d.sha] = d;
+    if (d.action === "place") {
+      places[placeKey(d.site, d.slot)] = d;
+    } else if (d.action === "clear") delete choices[d.sha];
+    else choices[d.sha] = d;
   }
-  return state;
+  return { choices, places };
 }
 
 // ---------- local folder ----------
@@ -56,7 +61,7 @@ export function localStore(): Store {
       try {
         return fold((await fs.readFile(path.join(dir(), "decisions.jsonl"), "utf8")).split("\n"));
       } catch {
-        return {};
+        return { choices: {}, places: {} };
       }
     },
     async appendDecision(d) {

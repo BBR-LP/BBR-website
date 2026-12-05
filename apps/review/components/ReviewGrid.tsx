@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { SITES, SITE_NAMES, type Action, type Decision, type Photo, type Site } from "@/lib/types";
+import { SITES, SITE_NAMES, bannerCandidates, placeKey, type Action, type Decision, type Photo, type Places, type Site } from "@/lib/types";
 
 type Item = Omit<Photo, "reasons">;
 type Sec = { key: string; label: string; note?: string; items: Item[] };
@@ -15,8 +15,13 @@ const STATE = {
 const niceDate = (t: string | null) =>
   t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "date unknown";
 
-export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]; initial: Record<string, Decision>; made: string; login?: string }) {
-  const [decisions, setDecisions] = useState(initial);
+const BANNER_TAB = "banner";
+// Sites whose page reads the banner from the editing screen today; Run and the 10K will when they move onto the template.
+const BANNER_LIVE: Site[] = ["boat", "bike"];
+
+export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]; initial: { choices: Record<string, Decision>; places: Places }; made: string; login?: string }) {
+  const [decisions, setDecisions] = useState(initial.choices);
+  const [places, setPlaces] = useState(initial.places);
   const [tab, setTab] = useState(sections[0]?.key ?? "");
   const [who, setWho] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
@@ -39,7 +44,13 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   const all = useMemo(() => [...new Map(sections.flatMap((s) => s.items).map((p) => [p.sha256, p])).values()], [sections]);
   const count = (a: Action) => all.filter((p) => decisions[p.sha256]?.action === a).length;
   const decided = all.filter((p) => decisions[p.sha256]).length;
-  const section = sections.find((s) => s.key === tab) ?? sections[0];
+  const onBanner = tab === BANNER_TAB;
+  const banners = SITES.map((site) => {
+    const candidates = bannerCandidates(all, decisions, site);
+    const chosen = places[placeKey(site, "home-banner")];
+    return { site, candidates, current: candidates.find((p) => p.sha256 === chosen?.sha), chosen };
+  });
+  const section = onBanner ? undefined : (sections.find((s) => s.key === tab) ?? sections[0]);
   const shown = section ? section.items.filter((p) => !onlyOpen || !decisions[p.sha256]) : [];
 
   async function decide(p: Item, action: Action, extra: { site?: Site | null; note?: string } = {}) {
@@ -73,6 +84,37 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       if (!r.ok) throw new Error(body.error ?? "Not saved");
     } catch (e) {
       setDecisions(before);
+      setError(`Not saved: ${(e as Error).message}. Please try again.`);
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  async function makeBanner(p: Item, site: Site) {
+    if (!who.trim()) {
+      setError("Type your first name at the top first, so we know who chose.");
+      return;
+    }
+    setError("");
+    const before = places;
+    const key = placeKey(site, "home-banner");
+    setPlaces((x) => ({ ...x, [key]: { at: new Date().toISOString(), who: who.trim(), sha: p.sha256, action: "place", site, slot: "home-banner" } }));
+    setSaving(p.sha256);
+    try {
+      const r = await fetch("/api/decide", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ who: who.trim(), sha: p.sha256, action: "place", site, slot: "home-banner" }),
+      });
+      const body = await r.json();
+      if (r.status === 401 || body.signedOut) {
+        setPlaces(before);
+        setError("SIGNED_OUT");
+        return;
+      }
+      if (!r.ok) throw new Error(body.error ?? "Not saved");
+    } catch (e) {
+      setPlaces(before);
       setError(`Not saved: ${(e as Error).message}. Please try again.`);
     } finally {
       setSaving(null);
@@ -133,6 +175,13 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                 </button>
               );
             })}
+            <button
+              onClick={() => setTab(BANNER_TAB)}
+              aria-pressed={onBanner}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm ${onBanner ? "border-sky-800 bg-sky-800 text-white" : "border-sky-300 bg-sky-50 text-sky-900"}`}
+            >
+              Choose the banner <span className={onBanner ? "text-sky-200" : "text-sky-700"}>{banners.filter((b) => b.current).length}/{SITES.length}</span>
+            </button>
           </nav>
         </div>
       </header>
@@ -147,7 +196,79 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             )}
           </p>
         )}
+        {onBanner && (
+          <div className="space-y-10">
+            <p className="max-w-3xl text-stone-700">
+              The banner is the big photo at the top of each website&apos;s home page. Pick one per business from the photos you chose Use. Only wide photos are shown here. Choosing another one replaces it.
+            </p>
+            {banners.map(({ site, candidates, current, chosen }) => (
+              <section key={site} aria-labelledby={`banner-${site}`}>
+                <h2 id={`banner-${site}`} className="text-lg font-semibold">{SITE_NAMES[site]}</h2>
+                {!BANNER_LIVE.includes(site) && (
+                  <p className="mt-1 text-sm text-stone-600">This website does not show a banner from here yet. Your choice is kept for when it does.</p>
+                )}
+                {current ? (
+                  <div className="mt-3 rounded-xl bg-white p-3 ring-2 ring-sky-600">
+                    <p className="text-sm font-semibold text-sky-900">
+                      The banner now · chosen by {chosen!.who}, {new Date(chosen!.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    </p>
+                    <div className="mt-2 flex items-end gap-3">
+                      <figure className="min-w-0 flex-[3]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/api/thumb/${current.sha256}`} alt={current.scene_text ?? "The chosen banner"} className="aspect-[8/3] w-full rounded-md bg-stone-200 object-cover" />
+                        <figcaption className="mt-1 text-xs text-stone-500">On a computer</figcaption>
+                      </figure>
+                      <figure className="min-w-0 flex-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/api/thumb/${current.sha256}`} alt="" className="aspect-[3/4] w-full rounded-md bg-stone-200 object-cover" />
+                        <figcaption className="mt-1 text-xs text-stone-500">On a phone</figcaption>
+                      </figure>
+                    </div>
+                    {!current.scene_text && (
+                      <p className="mt-2 text-sm text-amber-800">This photo has no description yet. It needs one in the editing screen before it can show on the website.</p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-3 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No banner chosen yet.</p>
+                )}
+                {candidates.length === 0 ? (
+                  <p className="mt-3 text-sm text-stone-600">No wide photos have been chosen Use for this business yet. Choose some in its own tab first.</p>
+                ) : (
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {candidates.map((p) => {
+                      const on = p.sha256 === current?.sha256;
+                      return (
+                        <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${on ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
+                          <button className="block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A banner choice"} loading="lazy" className="aspect-[8/3] w-full object-cover" />
+                          </button>
+                          <div className="space-y-2 p-3">
+                            <p className="text-sm font-semibold">
+                              {niceDate(p.taken)}
+                              {p.hero && <span className="ml-2 rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">good for a big banner</span>}
+                            </p>
+                            {p.scene_text && <p className="text-sm text-stone-700">{p.scene_text}</p>}
+                            <button
+                              disabled={on || saving === p.sha256}
+                              aria-pressed={on}
+                              onClick={() => makeBanner(p, site)}
+                              className={`min-h-12 w-full rounded-lg border px-3 py-2.5 text-sm font-semibold ${on ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
+                            >
+                              {on ? "✓ The banner" : "Make this the banner"}
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
         {section?.note && <p className="mb-4 max-w-3xl text-stone-700">{section.note}</p>}
+        {section && (<>
         <label className="mb-4 flex items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} className="size-5" />
           Show only the ones I have not chosen yet
@@ -240,6 +361,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             );
           })}
         </div>
+        </>)}
         <p className="mt-8 text-xs text-stone-500">Sorted {new Date(made).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}. Every choice is saved as you tap, with your name and the time.</p>
       </main>
 
