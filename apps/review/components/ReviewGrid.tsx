@@ -433,6 +433,12 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                 <button className="relative block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A photo to review"} loading="lazy" className={`aspect-[4/3] w-full object-contain ${d?.action === "keep_off" ? "opacity-50" : ""}`} />
+                  {copy && (
+                    <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-sm font-semibold text-white shadow">
+                      <span aria-hidden>⊘</span>
+                      Can&apos;t go on the website
+                    </span>
+                  )}
                   {st && !copy && (
                     <span className={`absolute left-2 top-2 flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold shadow ${st.badge}`}>
                       <span aria-hidden>{st.mark}</span>
@@ -446,15 +452,14 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                       {niceDate(p.taken)}
                       {p.hero && <span className="ml-2 rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">good for a big banner</span>}
                       {kids && <span className="ml-2 rounded bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">children</span>}
-                      {p.kind !== "camera" && <span className="ml-2 rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700">small copy</span>}
                     </p>
                     {p.scene_text && <p className="mt-1 text-sm text-stone-700">{p.scene_text}</p>}
                     {p.site && <p className="mt-1 text-xs text-stone-500">Proposed for {SITE_NAMES[p.site]}</p>}
                   </div>
 
                   {copy && (
-                    <p className="rounded-md bg-stone-100 px-3 py-2.5 text-sm text-stone-700">
-                      Can&apos;t go on the website: this is a small copy, not the original. If you have the original, upload it and it will show up in its business&apos;s list to choose.
+                    <p role="note" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-900">
+                      <strong>Can&apos;t go on the website.</strong> This is a small copy (saved from Facebook, a message or a screenshot), not the original. If you have the original, upload it and it will show up in its business&apos;s list to choose.
                     </p>
                   )}
                   {!copy && needsSite && (
