@@ -29,13 +29,14 @@ export async function POST(req: Request) {
         await a.store.appendDecision(d, `carousel for ${b.site}: ${shas.length} photos (${who})`);
         return Response.json({ ok: true, decision: d });
       }
-      // "This is the banner": only for a wide original already chosen Use for that business.
+      // "This is the banner" or "This is the story photo": only a wide original already chosen Use for that business.
+      const word = b.slot === "story" ? "story photo" : "banner";
       const photo = batch.photos.find((p) => p.sha256 === b?.sha);
       if (!photo) return Response.json({ error: "unknown photo" }, { status: 404 });
       if (!bannerCandidates([photo], choices, b.site).length)
-        return Response.json({ error: "Only a wide photo already chosen Use for this business can be its banner." }, { status: 400 });
-      const d: Placement = { at, who, sha: photo.sha256, action: "place", site: b.site, slot: "home-banner", by: a.login };
-      await a.store.appendDecision(d, `banner for ${b.site}: ${photo.file} (${who})`);
+        return Response.json({ error: `Only a wide photo already chosen Use for this business can be its ${word}.` }, { status: 400 });
+      const d: Placement = { at, who, sha: photo.sha256, action: "place", site: b.site, slot: b.slot, by: a.login };
+      await a.store.appendDecision(d, `${word} for ${b.site}: ${photo.file} (${who})`);
       return Response.json({ ok: true, decision: d });
     }
     const photo = batch.photos.find((p) => p.sha256 === b?.sha);

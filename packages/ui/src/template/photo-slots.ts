@@ -5,7 +5,7 @@ import type { Shot } from "./types";
 // all of them. Every slot holds one photo except the gallery, which holds GALLERY_MIN to GALLERY_LIMIT.
 export const photoSlots = [
   { value: "home-banner", label: "Home banner (chosen on the photo review page)" },
-  { value: "story", label: "Story photo (wide)" },
+  { value: "story", label: "Story photo (wide, chosen on the photo review page)" },
   { value: "gallery", label: "Photo carousel (3 to 10, chosen on the photo review page)" },
   { value: "share", label: "Picture shown when the page's link is shared (wide)" },
 ] as const;

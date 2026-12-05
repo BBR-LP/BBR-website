@@ -54,15 +54,17 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
     return !!d && !(d.action === "use" && p.people === "minors" && !d.children_ok);
   };
   const decided = all.filter(chosen).length;
-  // For each business: the photos it can use, its banner and its carousel.
+  // For each business: the photos it can use, its banner, its story photo and its carousel.
   const placing = SITES.map((site) => {
     const candidates = carouselCandidates(all, decisions, site); // every photo chosen Use for it, wide ones first
     const wide = new Set(bannerCandidates(all, decisions, site).map((p) => p.sha256));
     const bannerLine = places[placeKey(site, "home-banner")];
     const carouselLine = places[placeKey(site, "gallery")];
     const banner = candidates.find((p) => p.sha256 === bannerLine?.sha);
+    const storyLine = places[placeKey(site, "story")];
+    const story = candidates.find((p) => p.sha256 === storyLine?.sha);
     const carousel = (carouselLine?.shas ?? []).map((sha) => candidates.find((p) => p.sha256 === sha)).filter((p): p is Item => !!p);
-    return { site, candidates, wide, banner, bannerLine, carousel, carouselLine };
+    return { site, candidates, wide, banner, bannerLine, story, storyLine, carousel, carouselLine };
   });
   const here = placing.find((x) => x.site === placeSite)!;
   const section = step === "sort" ? (sections.find((s) => s.key === tab) ?? sections[0]) : undefined;
@@ -143,6 +145,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
     }
   }
   const makeBanner = (p: Item, site: Site) => place(site, { slot: "home-banner", sha: p.sha256 }, p.sha256);
+  const makeStory = (p: Item, site: Site) => place(site, { slot: "story", sha: p.sha256 }, p.sha256);
   const toggleCarousel = (p: Item, site: Site, current: Item[]) => {
     const inIt = current.some((x) => x.sha256 === p.sha256);
     const shas = inIt ? current.filter((x) => x.sha256 !== p.sha256).map((x) => x.sha256) : [...current.map((x) => x.sha256), p.sha256];
@@ -242,7 +245,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                   >
                     {SITE_NAMES[x.site]}{" "}
                     <span className={on ? "text-stone-300" : "text-stone-500"}>
-                      {later ? "(later)" : `${x.banner ? "banner ✓" : "no banner"} · ${x.carousel.length}/${CAROUSEL_LIMIT}`}
+                      {later ? "(later)" : `${x.banner ? "banner ✓" : "no banner"} · ${x.story ? "story ✓" : "no story"} · ${x.carousel.length}/${CAROUSEL_LIMIT}`}
                     </span>
                   </button>
                 );
@@ -296,6 +299,20 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                 <p className="mt-2 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No banner chosen yet. Choose one from the photos below (only wide photos can be the banner).</p>
               )}
             </section>
+            <section aria-labelledby="story-now">
+              <h3 id="story-now" className="font-semibold">Story photo <span className="font-normal text-stone-600">· beside the few lines about the business, further down the home page</span></h3>
+              {here.story ? (
+                <div className="mt-2 flex max-w-2xl items-center gap-3 rounded-xl bg-white p-3 ring-2 ring-sky-600">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/thumb/${here.story.sha256}`} alt={here.story.scene_text ?? "The chosen story photo"} className="aspect-[4/3] w-48 shrink-0 rounded-md bg-stone-200 object-cover" />
+                  <p className="text-sm text-sky-900">
+                    Chosen by {here.storyLine!.who}, {new Date(here.storyLine!.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-2 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No story photo chosen yet. Choose one from the photos below (only wide photos can be the story photo).</p>
+              )}
+            </section>
             <section aria-labelledby="carousel-now">
               <h3 id="carousel-now" className="font-semibold">
                 Carousel <span className="font-normal text-stone-600">· the photos that turn on their own, below the booking section · {here.carousel.length} chosen, {CAROUSEL_MIN} to {CAROUSEL_LIMIT}</span>
@@ -334,11 +351,12 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                 <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {here.candidates.map((p) => {
                     const isBanner = p.sha256 === here.banner?.sha256;
+                    const isStory = p.sha256 === here.story?.sha256;
                     const inCarousel = here.carousel.some((x) => x.sha256 === p.sha256);
                     const full = here.carousel.length >= CAROUSEL_LIMIT;
                     const canBanner = here.wide.has(p.sha256);
                     return (
-                      <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${isBanner || inCarousel ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
+                      <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${isBanner || isStory || inCarousel ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
                         <button className="block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A photo chosen Use"} loading="lazy" className="aspect-[4/3] w-full object-cover" />
@@ -360,7 +378,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                                 {isBanner ? "✓ The banner" : "Make this the banner"}
                               </button>
                             ) : (
-                              <p className="flex min-h-12 items-center justify-center rounded-lg bg-stone-50 px-2 text-center text-xs text-stone-500">Too narrow for the banner</p>
+                              <p className="flex min-h-12 items-center justify-center rounded-lg bg-stone-50 px-2 text-center text-xs text-stone-500">Too narrow for the banner or story photo</p>
                             )}
                             <button
                               disabled={saving === p.sha256 || (!inCarousel && full)}
@@ -370,6 +388,16 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                             >
                               {inCarousel ? "✓ In the carousel · take out" : full ? `Carousel is full (${CAROUSEL_LIMIT})` : "Add to the carousel"}
                             </button>
+                            {canBanner && (
+                              <button
+                                disabled={isStory || saving === p.sha256}
+                                aria-pressed={isStory}
+                                onClick={() => makeStory(p, here.site)}
+                                className={`col-span-2 min-h-12 rounded-lg border px-2 py-2 text-sm font-semibold ${isStory ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
+                              >
+                                {isStory ? "✓ The story photo" : "Make this the story photo"}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </article>

@@ -4,7 +4,7 @@ import { photoSlots } from "../template/photo-slots";
 // One record per approved photo, per site (bre/decisions/013 A4, records per site). The web copy is made by
 // photo-tools `publish` (2000 px, location data stripped), which also writes the record. Photos are chosen on
 // the photo review page, not here (design journal 006 follow-up, 2026-12-05): which photos a site may use, the
-// banner, the carousel, and taking a photo down (Keep off). This screen shows where each photo is used and is
+// banner, the story photo, the carousel, and taking a photo down (Keep off). This screen shows where each photo is used and is
 // where Kristen fixes the description. Saves land in the app's folder: content/photos/<name>/index.json and the
 // picture beside it in public/photos/library/<name>/. Who is in a photo, the year and the original's name stay
 // in the photo ledger (bre/photo-ledger), tied to the record by the last 8 characters of its folder name.
@@ -13,7 +13,7 @@ import { photoSlots } from "../template/photo-slots";
 // template/photo-slots.ts, which the pages read the same way.
 
 // Same words as photo-tools publish writes (USED_FOR there).
-const USED_FOR = ["—", "Banner", "Carousel", "Banner and carousel"] as const;
+const USED_FOR = ["—", "Banner", "Story", "Carousel", "Banner and story", "Banner and carousel", "Story and carousel", "Banner, story and carousel"] as const;
 
 // A site offers only the spots its page has (the 10K has no booking band): pass their values in `slots`.
 export function photoCollection(opts: { slots?: readonly string[] } = {}) {
@@ -43,14 +43,14 @@ export function photoCollection(opts: { slots?: readonly string[] } = {}) {
       }),
       // Written by publish from the review page's choices, so the Photos list shows it as a column.
       usedFor: fields.select({
-        label: "Banner or carousel",
+        label: "Banner, story or carousel",
         description: "Filled in from the photo review page each time photos are published.",
         options: USED_FOR.map((v) => ({ label: v, value: v })),
         defaultValue: USED_FOR[0],
       }),
       slots: fields.multiselect({
         label: "Where it's used",
-        description: "The home banner and the photo carousel are chosen on the photo review page, and a change to those two here is put back the next time photos are published. The story photo and the shared-link picture are chosen here.",
+        description: "The home banner, the story photo and the photo carousel are chosen on the photo review page, and a change to those three here is put back the next time photos are published. The shared-link picture is chosen here.",
         options: photoSlots.filter((s) => !opts.slots || opts.slots.includes(s.value)).map((s) => ({ ...s })),
       }),
     },

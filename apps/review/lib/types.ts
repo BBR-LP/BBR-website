@@ -34,10 +34,10 @@ export type Decision = { at: string; who: string; sha: string; action: Action; s
 
 // A place on a site's page photos are chosen for. Same words as the editing screen's "Where it's used"
 // (packages/ui/src/template/photo-slots.ts); photo-tools publish ticks it on the photos' records, and the review
-// page has the last word on these two (publish puts them back if someone changes them in the editing screen).
-// home-banner holds one photo (`sha`); gallery is the photo carousel and holds CAROUSEL_MIN to CAROUSEL_LIMIT (`shas`); the site shows no
+// page has the last word on these (publish puts them back if someone changes them in the editing screen).
+// home-banner and story hold one wide photo each (`sha`); gallery is the photo carousel and holds CAROUSEL_MIN to CAROUSEL_LIMIT (`shas`); the site shows no
 // carousel of its own until CAROUSEL_MIN are chosen (packages/ui photo-slots GALLERY_MIN/GALLERY_LIMIT, kept the same).
-export const SLOTS = ["home-banner", "gallery"] as const;
+export const SLOTS = ["home-banner", "story", "gallery"] as const;
 export type Slot = (typeof SLOTS)[number];
 export const CAROUSEL_MIN = 3;
 export const CAROUSEL_LIMIT = 10;
@@ -51,7 +51,7 @@ type Candidate = Pick<Photo, "sha256" | "kind" | "width" | "height" | "hero" | "
 const chosenUseFor = (p: Candidate, choices: Record<string, Decision>, site: Site) =>
   !p.near_duplicate_of && p.kind === "camera" && choices[p.sha256]?.action === "use" && choices[p.sha256]?.site === site;
 
-// Banner candidates for one business: photos chosen "Use" for it, camera originals, wider than tall.
+// Banner (and story photo) candidates for one business: photos chosen "Use" for it, camera originals, wider than tall.
 // The ones the sort thought good for a big banner come first, then the newest.
 export function bannerCandidates<P extends Candidate>(photos: P[], choices: Record<string, Decision>, site: Site): P[] {
   return photos
