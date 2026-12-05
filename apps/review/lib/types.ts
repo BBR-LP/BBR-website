@@ -32,28 +32,37 @@ export type Photo = {
 export type Action = "use" | "keep_off" | "unsure" | "clear";
 export type Decision = { at: string; who: string; sha: string; action: Action; site?: Site | null; note?: string; children_ok?: boolean; by?: string };
 
-// A place on a site's page a photo is chosen for. Same words as the editing screen's "Where to use it"
-// (packages/ui/src/template/photo-slots.ts); photo-tools publish ticks it on the photo's record. Only the
-// banner for now; the season cards and story photo can be added here later.
-export const SLOTS = ["home-banner"] as const;
+// A place on a site's page photos are chosen for. Same words as the editing screen's "Where it's used"
+// (packages/ui/src/template/photo-slots.ts); photo-tools publish ticks it on the photos' records, and the review
+// page has the last word on these two (publish puts them back if someone changes them in the editing screen).
+// home-banner holds one photo (`sha`); gallery is the photo carousel and holds up to CAROUSEL_LIMIT (`shas`).
+export const SLOTS = ["home-banner", "gallery"] as const;
 export type Slot = (typeof SLOTS)[number];
-// "This photo goes in this slot", one more line in the same log. The latest per site and slot wins:
-// "boat/home-banner" -> the line that chose it.
-export type Placement = { at: string; who: string; sha: string; action: "place"; site: Site; slot: Slot; by?: string };
+export const CAROUSEL_LIMIT = 5;
+// "These photos go in this slot", one more line in the same log. The latest per site and slot wins:
+// "boat/home-banner" -> the line that chose it. A carousel line carries the whole list, so an empty list clears it.
+export type Placement = { at: string; who: string; sha?: string; shas?: string[]; action: "place"; site: Site; slot: Slot; by?: string };
 export type Places = Record<string, Placement>;
 export const placeKey = (site: Site, slot: Slot) => `${site}/${slot}`;
 
+type Candidate = Pick<Photo, "sha256" | "kind" | "width" | "height" | "hero" | "taken" | "near_duplicate_of">;
+const chosenUseFor = (p: Candidate, choices: Record<string, Decision>, site: Site) =>
+  !p.near_duplicate_of && p.kind === "camera" && choices[p.sha256]?.action === "use" && choices[p.sha256]?.site === site;
+
 // Banner candidates for one business: photos chosen "Use" for it, camera originals, wider than tall.
 // The ones the sort thought good for a big banner come first, then the newest.
-export function bannerCandidates<P extends Pick<Photo, "sha256" | "kind" | "width" | "height" | "hero" | "taken" | "near_duplicate_of">>(
-  photos: P[],
-  choices: Record<string, Decision>,
-  site: Site,
-): P[] {
+export function bannerCandidates<P extends Candidate>(photos: P[], choices: Record<string, Decision>, site: Site): P[] {
   return photos
-    .filter((p) => !p.near_duplicate_of && p.kind === "camera" && p.width > p.height)
-    .filter((p) => choices[p.sha256]?.action === "use" && choices[p.sha256]?.site === site)
+    .filter((p) => chosenUseFor(p, choices, site) && p.width > p.height)
     .sort((a, b) => Number(b.hero) - Number(a.hero) || (b.taken ?? "").localeCompare(a.taken ?? ""));
+}
+
+// Carousel candidates: every camera original chosen "Use" for the business, wide ones first (the carousel
+// shows photos a little wider than tall), then the newest.
+export function carouselCandidates<P extends Candidate>(photos: P[], choices: Record<string, Decision>, site: Site): P[] {
+  return photos
+    .filter((p) => chosenUseFor(p, choices, site))
+    .sort((a, b) => Number(b.width > b.height) - Number(a.width > a.height) || (b.taken ?? "").localeCompare(a.taken ?? ""));
 }
 
 export type Section = { key: string; label: string; note?: string; items: Photo[] };

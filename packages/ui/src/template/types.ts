@@ -11,8 +11,8 @@ export type SiteSlug = "bike" | "boat" | "run" | "mothers-day";
 export type NavItem = { label: string; href: string };
 
 // A photo, or until one exists, a colored block that says what the photo should show.
-// alt and focal come from a photo record (alt: what it shows; focal: which part to keep when cropped).
-export type Shot = { brief: string; src?: string; alt?: string; focal?: string };
+// alt comes from a photo record (what it shows).
+export type Shot = { brief: string; src?: string; alt?: string };
 
 export type RateTable = {
   title: string;

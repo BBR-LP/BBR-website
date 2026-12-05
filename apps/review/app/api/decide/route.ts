@@ -1,5 +1,5 @@
 import { access, sameOrigin } from "@/lib/auth";
-import { SITES, SLOTS, bannerCandidates, type Action, type Decision, type Placement, type Site } from "@/lib/types";
+import { CAROUSEL_LIMIT, SITES, SLOTS, bannerCandidates, carouselCandidates, type Action, type Decision, type Placement, type Site } from "@/lib/types";
 
 const ACTIONS: Action[] = ["use", "keep_off", "unsure", "clear"];
 
@@ -14,18 +14,32 @@ export async function POST(req: Request) {
   if (!ACTIONS.includes(b?.action) && b?.action !== "place") return Response.json({ error: "bad action" }, { status: 400 });
   try {
     const batch = await a.store.loadBatch();
-    const photo = batch.photos.find((p) => p.sha256 === b?.sha);
-    if (!photo) return Response.json({ error: "unknown photo" }, { status: 404 });
     if (b.action === "place") {
-      // "This is the banner": only for a wide original already chosen Use for that business.
       if (!SITES.includes(b.site) || !SLOTS.includes(b.slot)) return Response.json({ error: "bad place" }, { status: 400 });
       const { choices } = await a.store.readDecisions();
+      const at = new Date().toISOString();
+      if (b.slot === "gallery") {
+        // The carousel: the whole list each time, up to CAROUSEL_LIMIT photos chosen Use for that business.
+        const shas: string[] = Array.isArray(b.shas) ? [...new Set(b.shas.filter((x: unknown) => typeof x === "string"))] as string[] : [];
+        if (shas.length > CAROUSEL_LIMIT) return Response.json({ error: `The carousel holds up to ${CAROUSEL_LIMIT} photos.` }, { status: 400 });
+        const photos = shas.map((sha) => batch.photos.find((p) => p.sha256 === sha));
+        if (photos.some((p) => !p) || carouselCandidates(photos as typeof batch.photos, choices, b.site).length !== shas.length)
+          return Response.json({ error: "Only photos already chosen Use for this business can go in its carousel." }, { status: 400 });
+        const d: Placement = { at, who, shas, action: "place", site: b.site, slot: "gallery", by: a.login };
+        await a.store.appendDecision(d, `carousel for ${b.site}: ${shas.length} photos (${who})`);
+        return Response.json({ ok: true, decision: d });
+      }
+      // "This is the banner": only for a wide original already chosen Use for that business.
+      const photo = batch.photos.find((p) => p.sha256 === b?.sha);
+      if (!photo) return Response.json({ error: "unknown photo" }, { status: 404 });
       if (!bannerCandidates([photo], choices, b.site).length)
         return Response.json({ error: "Only a wide photo already chosen Use for this business can be its banner." }, { status: 400 });
-      const d: Placement = { at: new Date().toISOString(), who, sha: photo.sha256, action: "place", site: b.site, slot: b.slot, by: a.login };
+      const d: Placement = { at, who, sha: photo.sha256, action: "place", site: b.site, slot: "home-banner", by: a.login };
       await a.store.appendDecision(d, `banner for ${b.site}: ${photo.file} (${who})`);
       return Response.json({ ok: true, decision: d });
     }
+    const photo = batch.photos.find((p) => p.sha256 === b?.sha);
+    if (!photo) return Response.json({ error: "unknown photo" }, { status: 404 });
     const site: Site | null = b.action === "use" ? (SITES.includes(b.site) ? b.site : photo.site) : null;
     if (b.action === "use" && !site) return Response.json({ error: "Pick which business first." }, { status: 400 });
     const d: Decision = {

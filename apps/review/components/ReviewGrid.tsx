@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { SITES, SITE_NAMES, bannerCandidates, placeKey, type Action, type Decision, type Photo, type Places, type Site } from "@/lib/types";
+import { CAROUSEL_LIMIT, SITES, SITE_NAMES, bannerCandidates, carouselCandidates, placeKey, type Action, type Decision, type Photo, type Placement, type Places, type Site } from "@/lib/types";
 
 type Item = Omit<Photo, "reasons">;
 type Sec = { key: string; label: string; note?: string; items: Item[] };
@@ -16,8 +16,9 @@ const niceDate = (t: string | null) =>
   t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "date unknown";
 
 const BANNER_TAB = "banner";
-// Sites whose page reads the banner from the editing screen today; Run and the 10K will when they move onto the template.
-const BANNER_LIVE: Site[] = ["boat", "bike"];
+const CAROUSEL_TAB = "carousel";
+// Sites whose page is on the template, so it shows the banner and carousel chosen here; Run will when it moves onto it.
+const ON_TEMPLATE: Site[] = ["boat", "bike", "mothers-day"];
 
 export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]; initial: { choices: Record<string, Decision>; places: Places }; made: string; login?: string }) {
   const [decisions, setDecisions] = useState(initial.choices);
@@ -45,12 +46,19 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   const count = (a: Action) => all.filter((p) => decisions[p.sha256]?.action === a).length;
   const decided = all.filter((p) => decisions[p.sha256]).length;
   const onBanner = tab === BANNER_TAB;
+  const onCarousel = tab === CAROUSEL_TAB;
   const banners = SITES.map((site) => {
     const candidates = bannerCandidates(all, decisions, site);
     const chosen = places[placeKey(site, "home-banner")];
     return { site, candidates, current: candidates.find((p) => p.sha256 === chosen?.sha), chosen };
   });
-  const section = onBanner ? undefined : (sections.find((s) => s.key === tab) ?? sections[0]);
+  const carousels = SITES.map((site) => {
+    const candidates = carouselCandidates(all, decisions, site);
+    const chosen = places[placeKey(site, "gallery")];
+    const current = (chosen?.shas ?? []).map((sha) => candidates.find((p) => p.sha256 === sha)).filter((p): p is Item => !!p);
+    return { site, candidates, current, chosen };
+  });
+  const section = onBanner || onCarousel ? undefined : (sections.find((s) => s.key === tab) ?? sections[0]);
   const shown = section ? section.items.filter((p) => !onlyOpen || !decisions[p.sha256]) : [];
 
   async function decide(p: Item, action: Action, extra: { site?: Site | null; note?: string } = {}) {
@@ -90,21 +98,22 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
     }
   }
 
-  async function makeBanner(p: Item, site: Site) {
+  // One "place" line: the banner (one photo) or the carousel (the whole list). Shown at once, undone if not saved.
+  async function place(site: Site, line: Pick<Placement, "slot" | "sha" | "shas">, busy: string) {
     if (!who.trim()) {
       setError("Type your first name at the top first, so we know who chose.");
       return;
     }
     setError("");
     const before = places;
-    const key = placeKey(site, "home-banner");
-    setPlaces((x) => ({ ...x, [key]: { at: new Date().toISOString(), who: who.trim(), sha: p.sha256, action: "place", site, slot: "home-banner" } }));
-    setSaving(p.sha256);
+    const key = placeKey(site, line.slot);
+    setPlaces((x) => ({ ...x, [key]: { at: new Date().toISOString(), who: who.trim(), action: "place", site, ...line } }));
+    setSaving(busy);
     try {
       const r = await fetch("/api/decide", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ who: who.trim(), sha: p.sha256, action: "place", site, slot: "home-banner" }),
+        body: JSON.stringify({ who: who.trim(), action: "place", site, ...line }),
       });
       const body = await r.json();
       if (r.status === 401 || body.signedOut) {
@@ -120,6 +129,12 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       setSaving(null);
     }
   }
+  const makeBanner = (p: Item, site: Site) => place(site, { slot: "home-banner", sha: p.sha256 }, p.sha256);
+  const toggleCarousel = (p: Item, site: Site, current: Item[]) => {
+    const inIt = current.some((x) => x.sha256 === p.sha256);
+    const shas = inIt ? current.filter((x) => x.sha256 !== p.sha256).map((x) => x.sha256) : [...current.map((x) => x.sha256), p.sha256];
+    return place(site, { slot: "gallery", shas }, p.sha256);
+  };
 
   const bar = (a: Action, color: string) => (
     <div className={color} style={{ width: `${(count(a) / Math.max(all.length, 1)) * 100}%` }} />
@@ -182,6 +197,13 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             >
               Choose the banner <span className={onBanner ? "text-sky-200" : "text-sky-700"}>{banners.filter((b) => b.current).length}/{SITES.length}</span>
             </button>
+            <button
+              onClick={() => setTab(CAROUSEL_TAB)}
+              aria-pressed={onCarousel}
+              className={`shrink-0 rounded-full border px-4 py-2 text-sm ${onCarousel ? "border-sky-800 bg-sky-800 text-white" : "border-sky-300 bg-sky-50 text-sky-900"}`}
+            >
+              Choose the carousel <span className={onCarousel ? "text-sky-200" : "text-sky-700"}>{carousels.filter((c) => c.current.length > 0).length}/{SITES.length}</span>
+            </button>
           </nav>
         </div>
       </header>
@@ -204,7 +226,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
             {banners.map(({ site, candidates, current, chosen }) => (
               <section key={site} aria-labelledby={`banner-${site}`}>
                 <h2 id={`banner-${site}`} className="text-lg font-semibold">{SITE_NAMES[site]}</h2>
-                {!BANNER_LIVE.includes(site) && (
+                {!ON_TEMPLATE.includes(site) && (
                   <p className="mt-1 text-sm text-stone-600">This website does not show a banner from here yet. Your choice is kept for when it does.</p>
                 )}
                 {current ? (
@@ -268,6 +290,71 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
           </div>
         )}
         {section?.note && <p className="mb-4 max-w-3xl text-stone-700">{section.note}</p>}
+        {onCarousel && (
+          <div className="space-y-10">
+            <p className="max-w-3xl text-stone-700">
+              The carousel is the row of photos that turns on its own, just below the booking section of each website. Pick up to {CAROUSEL_LIMIT} per business from the photos you chose Use. Tap a photo&apos;s button again to take it out.
+            </p>
+            {carousels.map(({ site, candidates, current, chosen }) => {
+              const full = current.length >= CAROUSEL_LIMIT;
+              return (
+                <section key={site} aria-labelledby={`carousel-${site}`}>
+                  <h2 id={`carousel-${site}`} className="text-lg font-semibold">
+                    {SITE_NAMES[site]} <span className="text-sm font-normal text-stone-600">· {current.length} of {CAROUSEL_LIMIT} chosen</span>
+                  </h2>
+                  {!ON_TEMPLATE.includes(site) && (
+                    <p className="mt-1 text-sm text-stone-600">This website does not show a carousel from here yet. Your choice is kept for when it does.</p>
+                  )}
+                  {current.length > 0 ? (
+                    <div className="mt-3 rounded-xl bg-white p-3 ring-2 ring-sky-600">
+                      <p className="text-sm font-semibold text-sky-900">
+                        In the carousel now · last changed by {chosen!.who}, {new Date(chosen!.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      </p>
+                      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        {current.map((p) => (
+                          <li key={p.sha256}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A carousel photo"} className="aspect-[4/3] w-full rounded-md bg-stone-200 object-cover" />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <p className="mt-3 rounded-md bg-stone-100 px-4 py-3 text-sm text-stone-700">No carousel photos chosen yet.</p>
+                  )}
+                  {candidates.length === 0 ? (
+                    <p className="mt-3 text-sm text-stone-600">No photos have been chosen Use for this business yet. Choose some in its own tab first.</p>
+                  ) : (
+                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                      {candidates.map((p) => {
+                        const on = current.some((x) => x.sha256 === p.sha256);
+                        return (
+                          <article key={p.sha256} className={`overflow-hidden rounded-xl bg-white shadow-sm ${on ? "ring-2 ring-sky-600" : "ring-1 ring-stone-200"}`}>
+                            <button className="block w-full bg-stone-200" onClick={() => setOpen(p)} aria-label="See the photo larger">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={`/api/thumb/${p.sha256}`} alt={p.scene_text ?? "A carousel choice"} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                            </button>
+                            <div className="space-y-2 p-3">
+                              <p className="text-sm font-semibold">{niceDate(p.taken)}</p>
+                              <button
+                                disabled={saving === p.sha256 || (!on && full)}
+                                aria-pressed={on}
+                                onClick={() => toggleCarousel(p, site, current)}
+                                className={`min-h-12 w-full rounded-lg border px-3 py-2.5 text-sm font-semibold disabled:opacity-50 ${on ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
+                              >
+                                {on ? "✓ In the carousel · take out" : full ? `Carousel is full (${CAROUSEL_LIMIT})` : "Add to the carousel"}
+                              </button>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
         {section && (<>
         <label className="mb-4 flex items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} className="size-5" />

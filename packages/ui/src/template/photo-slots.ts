@@ -4,9 +4,9 @@ import type { Shot } from "./types";
 // (bre/shared/photo-journal/001, Part 7). Order here is the order on the page. Boat and Bike use
 // all of them. Every slot holds one photo except the gallery, which holds up to GALLERY_LIMIT.
 export const photoSlots = [
-  { value: "home-banner", label: "Home banner (wide photo)" },
+  { value: "home-banner", label: "Home banner (chosen on the photo review page)" },
   { value: "story", label: "Story photo (wide)" },
-  { value: "gallery", label: "Photo carousel (the newest 5 ticked are shown)" },
+  { value: "gallery", label: "Photo carousel (up to 5, chosen on the photo review page)" },
   { value: "share", label: "Picture shown when the page's link is shared (wide)" },
 ] as const;
 
@@ -14,7 +14,7 @@ export type PhotoSlot = (typeof photoSlots)[number]["value"];
 export const GALLERY_LIMIT = 5;
 
 // What a site's photo records look like once read (Keystatic reader, collection "photos").
-type PhotoEntry = { file: string | null; alt: string; status: string; slots: readonly string[]; focal: string; shotYear: string | null };
+type PhotoEntry = { file: string | null; alt: string; slots: readonly string[] };
 type PhotoRecord = { slug: string; entry: PhotoEntry };
 
 // Every readable record, skipping any that isn't valid (say, a photo whose description is still empty).
@@ -33,17 +33,14 @@ export async function readPhotoRecords(photos: { list(): Promise<string[]>; read
   return records;
 }
 
-// A record counts only when it is approved, has a picture and a description (the description is the
-// alt text), and a person chose a slot for it. Retired photos and photos with no slot never appear.
-// Newest year first, then the name, so the answer doesn't change between page loads. A year that
-// isn't a number ("Older or not known") sorts last.
+// A record counts only when it has a picture and a description (the description is the alt text) and a slot
+// is ticked for it. Publish writes records only for photos approved on the review page and takes them down when
+// that changes, so every record is approved. Sorted by name, so the answer doesn't change between page loads.
 function usable(records: readonly PhotoRecord[]) {
-  return records
-    .filter((r) => r.entry.status === "approved" && r.entry.file && r.entry.alt.trim())
-    .sort((a, b) => (Number(b.entry.shotYear) || 0) - (Number(a.entry.shotYear) || 0) || a.slug.localeCompare(b.slug));
+  return records.filter((r) => r.entry.file && r.entry.alt.trim()).sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
-const shot = (r: PhotoRecord): Shot => ({ brief: r.entry.alt, alt: r.entry.alt, src: r.entry.file!, focal: r.entry.focal });
+const shot = (r: PhotoRecord): Shot => ({ brief: r.entry.alt, alt: r.entry.alt, src: r.entry.file! });
 
 // For each single-photo slot, the photo to show, or nothing (the page then keeps its stand-in). When
 // several records claim one slot, the first in the order above wins.
@@ -58,7 +55,7 @@ export function pickPhotos(records: readonly PhotoRecord[]): Partial<Record<Excl
   return picks;
 }
 
-// The gallery (the photo carousel near the top): the newest GALLERY_LIMIT photos a person ticked for it.
+// The gallery (the photo carousel near the top): up to GALLERY_LIMIT photos ticked for it (chosen on the review page).
 // None ticked gives an empty list; a site can pass its own stand-ins for that case.
 export function pickGallery(records: readonly PhotoRecord[], standIns: readonly Shot[] = []): Shot[] {
   const ticked = usable(records).filter((r) => r.entry.slots.includes("gallery")).slice(0, GALLERY_LIMIT).map(shot);
