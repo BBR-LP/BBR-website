@@ -261,7 +261,8 @@ export function Footer({ site, contact, address, dark }: { site: SiteInfo; conta
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 text-sm opacity-70">
           <span>© <CurrentYear /> {site.name}</span>
           {/* The owners' way into the editing screen, so nobody needs a bookmark (turph, 2026-10-16). Every
-              template site has one at /keystatic. Not followed by crawlers; leave it out of click tracking. */}
+              template site has one. It goes to /edit (emailed-link sign-in, then the editing screen) in a new tab, so
+              the site stays open behind it. Not followed by crawlers; leave it out of click tracking. */}
           <a href="/edit" target="_blank" rel="nofollow noopener" data-untracked className="inline-block py-2 underline underline-offset-4 hover:opacity-100">Staff login</a>
         </div>
       </div>
