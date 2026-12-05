@@ -2,6 +2,8 @@
   "name": "Mother's Day 10K 2026 (2026-05-09)",
   "file": "/photos/library/mother-s-day-10k-2026-b7fbf083/file.jpg",
   "alt": "A runner breaks the finish tape under the Mother's Day FINISH arch as volunteers cheer.",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }

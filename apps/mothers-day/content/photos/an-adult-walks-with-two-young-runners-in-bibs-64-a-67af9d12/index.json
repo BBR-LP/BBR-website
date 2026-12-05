@@ -2,6 +2,8 @@
   "name": "An adult walks with two young runners in bibs 64 and 63 on the rail trail. (2026-05-09)",
   "file": "/photos/library/an-adult-walks-with-two-young-runners-in-bibs-64-a-67af9d12/file.jpg",
   "alt": "An adult walks with two young runners in bibs 64 and 63 on the rail trail.",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }
