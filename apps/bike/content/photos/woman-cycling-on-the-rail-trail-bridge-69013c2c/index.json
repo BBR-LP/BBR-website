@@ -2,6 +2,8 @@
   "name": "Woman cycling on the rail-trail bridge (2025-09-14)",
   "file": "/photos/library/woman-cycling-on-the-rail-trail-bridge-69013c2c/file.jpg",
   "alt": "Woman cycling on the rail-trail bridge",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }

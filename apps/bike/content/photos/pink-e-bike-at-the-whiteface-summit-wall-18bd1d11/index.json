@@ -2,6 +2,8 @@
   "name": "Pink e-bike at the Whiteface summit wall (2026-10-25)",
   "file": "/photos/library/pink-e-bike-at-the-whiteface-summit-wall-18bd1d11/file.jpg",
   "alt": "Pink e-bike at the Whiteface summit wall, sunset",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Banner",
+  "slots": [
+    "home-banner"
+  ]
 }

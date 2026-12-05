@@ -2,8 +2,8 @@
   "name": "Rider with a child trailer on the bridge (2025-09-14)",
   "file": "/photos/library/rider-with-a-child-trailer-on-the-bridge-456701d3/file.jpg",
   "alt": "Rider with a child trailer on the bridge",
-  "usedFor": "Carousel",
+  "usedFor": "Story",
   "slots": [
-    "gallery"
+    "story"
   ]
 }

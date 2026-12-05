@@ -2,6 +2,8 @@
   "name": "E-bike with dog in trailer on the trail",
   "file": "/photos/library/e-bike-with-dog-in-trailer-on-the-trail-a123931e/file.jpg",
   "alt": "E-bike with dog in trailer on the trail",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }
