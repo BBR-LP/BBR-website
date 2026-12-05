@@ -47,7 +47,13 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
 
   const all = useMemo(() => [...new Map(sections.flatMap((s) => s.items).map((p) => [p.sha256, p])).values()], [sections]);
   const count = (a: Action) => all.filter((p) => decisions[p.sha256]?.action === a).length;
-  const decided = all.filter((p) => decisions[p.sha256]).length;
+  // Chosen, for the counters and the "not chosen yet" filter: a Use on a photo showing children counts only once it
+  // carries the OK (a Use made before the photo was flagged carries none).
+  const chosen = (p: Item) => {
+    const d = decisions[p.sha256];
+    return !!d && !(d.action === "use" && p.people === "minors" && !d.children_ok);
+  };
+  const decided = all.filter(chosen).length;
   // For each business: the photos it can use, its banner and its carousel.
   const placing = SITES.map((site) => {
     const candidates = carouselCandidates(all, decisions, site); // every photo chosen Use for it, wide ones first
@@ -60,7 +66,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   });
   const here = placing.find((x) => x.site === placeSite)!;
   const section = step === "sort" ? (sections.find((s) => s.key === tab) ?? sections[0]) : undefined;
-  const shown = section ? section.items.filter((p) => !onlyOpen || !decisions[p.sha256]) : [];
+  const shown = section ? section.items.filter((p) => !onlyOpen || !chosen(p)) : [];
   const go = (next: Step) => {
     setStep(next);
     window.scrollTo({ top: 0 });
@@ -206,7 +212,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
               </div>
               <nav className="mt-3 flex flex-wrap gap-1.5" aria-label="Sections">
                 {sections.map((s) => {
-                  const done = s.items.filter((p) => decisions[p.sha256]).length;
+                  const done = s.items.filter(chosen).length;
                   const on = s.key === section?.key;
                   return (
                     <button
