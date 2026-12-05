@@ -2,8 +2,8 @@
   "name": "Runners stream out from under the Lake Placid Marathon start arch on Main Street as the crowd watches from the sidewalk. (2026-06-14)",
   "file": "/photos/library/runners-stream-out-from-under-the-lake-placid-mara-43ff1963/file.jpg",
   "alt": "Runners stream out from under the Lake Placid Marathon start arch on Main Street as the crowd watches from the sidewalk.",
-  "usedFor": "Carousel",
+  "usedFor": "Banner",
   "slots": [
-    "gallery"
+    "home-banner"
   ]
 }

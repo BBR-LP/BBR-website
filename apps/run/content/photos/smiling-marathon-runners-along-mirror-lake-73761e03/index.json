@@ -2,6 +2,8 @@
   "name": "Smiling marathon runners along Mirror Lake (2026-06-14)",
   "file": "/photos/library/smiling-marathon-runners-along-mirror-lake-73761e03/file.jpg",
   "alt": "Smiling marathon runners along Mirror Lake",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }

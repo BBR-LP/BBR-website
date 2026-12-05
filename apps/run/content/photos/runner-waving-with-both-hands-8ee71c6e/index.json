@@ -2,6 +2,8 @@
   "name": "Runner waving with both hands (2026-06-14)",
   "file": "/photos/library/runner-waving-with-both-hands-8ee71c6e/file.jpg",
   "alt": "Runner waving with both hands, Mirror Lake course",
-  "usedFor": "—",
-  "slots": []
+  "usedFor": "Carousel",
+  "slots": [
+    "gallery"
+  ]
 }

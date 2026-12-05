@@ -4,12 +4,12 @@ import { commonSingletons, keystaticBrand, merchSingleton, photoCollection } fro
 // Lake Placid Marathon's editing screen. The race itself (date, events, start times, prices, whether
 // registration is open) is not here: the page reads it from RunSignUp, so there is nothing to type
 // and nothing to go stale. What people change here is the notice, the banner words, the questions and
-// answers, the story, the merchandise words and the photos. The page title, search description, sign-up link, course and
+// answers, the story, the merchandise words, the photos, and whether the photo upload page takes new photos. The page title, search description, sign-up link, course and
 // email stay in code, changed through turph.
 //
 // Saves are commits to BBR-LP/BBR-website. For local testing without GitHub, run with
 // NEXT_PUBLIC_KEYSTATIC_STORAGE=local: edits write to the content folder on disk and nothing is committed.
-const { notice, banner } = commonSingletons({ startLabel: "", startExample: "", endLabel: "", endExample: "" });
+const { notice, banner, uploads } = commonSingletons({ startLabel: "", startExample: "", endLabel: "", endExample: "" });
 const required = { length: { min: 1 } };
 
 export default config({
@@ -24,6 +24,7 @@ export default config({
       "Top of the page": ["notice", "banner", "photos"],
       "Middle of the page": ["story", "merch"],
       "Bottom of the page": ["faq"],
+      "Settings": ["uploads"],
     },
   },
   collections: {
@@ -33,6 +34,7 @@ export default config({
   singletons: {
     notice,
     banner,
+    uploads,
     merch: merchSingleton(),
     faq: singleton({
       label: "Good to know (questions and answers)",
