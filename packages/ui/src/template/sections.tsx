@@ -132,13 +132,16 @@ export function BookBand({ book, href, cta, color, dark, onDark, heading }: { bo
 // on the left, the line and the button on the right, a ring in the empty corner below the headline as the only
 // decoration (never behind words). On a phone the
 // two halves sit one above the other.
-export function Merch({ merch, color, heading }: { merch: { title: string; line: string; href: string; cta: string }; color: Palette; heading: Heading }) {
+export function Merch({ merch, color, heading }: { merch: NonNullable<SiteContent["merch"]>; color: Palette; heading: Heading }) {
+  // The panel and its rings in the brand's secondary color, or its primary (navy rings are fainter: a dark color at the same strength is heavier).
+  const primary = merch.tone === "primary";
+  const ring = primary ? { stroke: color.brand_primary, outer: 0.25, inner: 0.4 } : { stroke: color.brand_secondary, outer: 0.45, inner: 0.6 };
   return (
     <section id="merch" className="mx-auto max-w-6xl w-full px-4 py-24 scroll-mt-20">
-      <div className="relative overflow-hidden rounded-3xl px-6 pt-12 pb-32 sm:px-12 sm:py-20" style={{ background: color.secondary_subtle }}>
+      <div className="relative overflow-hidden rounded-3xl px-6 pt-12 pb-32 sm:px-12 sm:py-20" style={{ background: primary ? color.primary_subtle : color.secondary_subtle }}>
         <svg aria-hidden className="pointer-events-none absolute -bottom-48 -left-28 h-72 w-72 sm:-bottom-64 sm:-left-24 sm:h-96 sm:w-96" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="38" fill="none" stroke={color.brand_secondary} strokeWidth="10" opacity="0.45" />
-          <circle cx="50" cy="50" r="22" fill="none" stroke={color.brand_secondary} strokeWidth="2" opacity="0.6" />
+          <circle cx="50" cy="50" r="38" fill="none" stroke={ring.stroke} strokeWidth="10" opacity={ring.outer} />
+          <circle cx="50" cy="50" r="22" fill="none" stroke={ring.stroke} strokeWidth="2" opacity={ring.inner} />
         </svg>
         <div className="relative grid gap-8 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">

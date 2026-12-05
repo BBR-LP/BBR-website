@@ -48,7 +48,7 @@ export async function getRunContent(): Promise<SiteContent> {
     raceId: 53467,
     story: { photo: picks.story ?? { brief: "A runner on the course with the ski jumps behind" }, title: st.title, body: st.body },
     gallery: { title: "Race day in Lake Placid", photos: pickGallery(photoRecords) },
-    merch: { title: m.title, line: m.line, href: STORE, cta: "Visit the store" },
+    merch: { title: m.title, line: m.line, href: STORE, cta: "Visit the store", tone: "primary" }, // pale blue: Run's pale red read pink
     location: {
       kind: "course",
       title: "The course",

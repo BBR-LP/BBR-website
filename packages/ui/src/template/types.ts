@@ -53,7 +53,9 @@ export type SiteContent = {
   hero: { photo: Shot; heading: string; headline: string; line: string }; // heading: the one main heading, with the search words
   book?: { title: string; line: string }; // the main-button section right after the hero (rentals; races use raceId)
   story: { photo: Shot; title: string; body: string };
-  merch?: { title: string; line: string; href: string; cta: string }; // the race's store (RunSignUp); Run and the 10K only, after the story
+  // the race's store (RunSignUp); Run and the 10K only, after the story. tone: which brand color tints the panel
+  // (default secondary; Run uses primary because its pale red read pink, turph 2026-12-05)
+  merch?: { title: string; line: string; href: string; cta: string; tone?: "primary" | "secondary" };
   gallery?: { title: string; photos: Shot[] }; // 3 to 10 photos that turn on their own, right after the booking or race section; not shown when there are none
   rates?: RateTable;
   hours?: { title: string; lines: string[] };
