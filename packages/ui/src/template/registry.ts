@@ -59,7 +59,7 @@ export const sites: SiteInfo[] = [
   {
     slug: "mothers-day",
     name: "Mother's Day 10K",
-    url: "https://lakeplacidmarathon.com/mothers-day-10k/",
+    url: "https://mothersdayrunlp.com/",
     logo: null,
     logoOnDark: false,
     mark: null, // the only badge has 2026 printed on it; name only until there is an undated mark

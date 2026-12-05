@@ -1,9 +1,9 @@
 import { SitePage, siteMetadata } from "@bbr/ui";
 import { getMothersDayContent } from "../mothers-day-content";
 
-// indexable: false until go-live.
+// Indexable: this app is the live site at mothersdayrunlp.com.
 export async function generateMetadata() {
-  return siteMetadata("mothers-day", await getMothersDayContent(), { indexable: false });
+  return siteMetadata("mothers-day", await getMothersDayContent(), { indexable: true });
 }
 
 export default async function Home() {

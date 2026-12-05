@@ -1,9 +1,9 @@
 import { SitePage, siteMetadata } from "@bbr/ui";
 import { getBoatContent } from "../boat-content";
 
-// indexable: false until go-live (the live mlboatrental.com is still the old Squarespace site).
+// Indexable: this app is the live site at www.mlboatrental.com.
 export async function generateMetadata() {
-  return siteMetadata("boat", await getBoatContent(), { indexable: false });
+  return siteMetadata("boat", await getBoatContent(), { indexable: true });
 }
 
 export default async function Home() {

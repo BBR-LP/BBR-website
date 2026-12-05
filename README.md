@@ -107,4 +107,5 @@ story, prices and hours, location, Good to know, sister-site cards, footer, plus
 - **Each app** supplies only its own content (`apps/boat/boat-content.ts`), its photos in `public/`,
   its fonts in `app/layout.tsx`, and `app/page.tsx`. Apps are hidden from search engines
   (`indexable: false`) until go-live; the old sites stay the public ones until a domain is moved.
+  Live and indexable: Boat and the 10K.
 
