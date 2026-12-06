@@ -18,6 +18,7 @@ export type SiteInfo = {
   url: string; // the live address the cards link to
   logo: string | null; // null: no logo yet, the name is set in the brand's heading font
   logoOnDark: boolean; // white logo, shown on the brand color
+  logoLarge?: boolean; // a bigger logo in the top bar (Kristen asked for Run and Bike, 2026-11)
   mark: { src: string; wide?: boolean; onBrand?: boolean } | null; // small square mark for the editing screen (null: name only)
   brand: Brand;
   description: string;
@@ -51,6 +52,7 @@ export const sites: SiteInfo[] = [
     url: "https://lakeplacidmarathon.com/",
     logo: runLogo.src,
     logoOnDark: false,
+    logoLarge: true,
     mark: null,
     brand: run,
     // Draft: Run's wording is on hold until settled with Greg and Kristen (Clients #60).

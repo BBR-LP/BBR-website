@@ -55,7 +55,7 @@ export function SiteHeader({ site, nav, cta, ctaHref, others }: { site: SiteInfo
             <MenuIcon />
             <span className="hidden sm:inline">Menu</span>
           </button>
-          <a href="#top" className={`flex items-center rounded px-2 transition-[height] duration-300 ${scrolled ? "h-9" : "h-12"}`}
+          <a href="#top" className={`flex items-center rounded px-2 transition-[height] duration-300 ${site.logoLarge ? (scrolled ? "h-12" : "h-16") : scrolled ? "h-9" : "h-12"}`}
             style={site.logoOnDark ? { background: color.brand_primary } : undefined}>
             <SiteLogo site={site} className="max-h-full w-auto object-contain py-1" />
           </a>
