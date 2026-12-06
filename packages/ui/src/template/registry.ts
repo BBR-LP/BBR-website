@@ -32,7 +32,7 @@ export const sites: SiteInfo[] = [
     logoOnDark: true,
     mark: { src: boatMark.src, wide: true, onBrand: true }, // the symbol alone (white, wide) on Boat blue
     brand: boat,
-    description: "Kayaks, stand-up paddle boards, canoes, sailboats and electric boats on Mirror Lake, off Main Street in Lake Placid. Open daily until dark. Walk up or book online.",
+    description: "Kayaks, stand-up paddle boards, canoes, sailboats and electric boats on Mirror Lake, off Main Street in Lake Placid. Open daily until dark. Pets welcome.",
   },
   {
     slug: "bike",
