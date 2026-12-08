@@ -41,6 +41,7 @@ export const sites: SiteInfo[] = [
     url: "https://www.bikelakeplacid.us/",
     logo: bikeLogo.src,
     logoOnDark: false,
+    logoLarge: true,
     mark: { src: bikeMark.src },
     brand: bike,
     // Hours confirmed by Greg 2026-10-14: until 5, season from snow-off-the-trail to about Halloween.
