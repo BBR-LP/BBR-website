@@ -1,9 +1,9 @@
 import { SitePage, siteMetadata } from "@bbr/ui";
 import { getBikeContent } from "../bike-content";
 
-// indexable: false until go-live (the live bikelakeplacid.us is still the old Squarespace site).
+// Indexable: this app is the live site at bikelakeplacid.com.
 export async function generateMetadata() {
-  return siteMetadata("bike", await getBikeContent(), { indexable: false });
+  return siteMetadata("bike", await getBikeContent(), { indexable: true });
 }
 
 export default async function Home() {

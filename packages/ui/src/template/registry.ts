@@ -38,7 +38,7 @@ export const sites: SiteInfo[] = [
   {
     slug: "bike",
     name: "Bike Lake Placid",
-    url: "https://www.bikelakeplacid.us/",
+    url: "https://bikelakeplacid.com/",
     logo: bikeLogo.src,
     logoOnDark: false,
     logoLarge: true,

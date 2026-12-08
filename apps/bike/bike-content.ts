@@ -110,7 +110,7 @@ export async function getBikeContent(): Promise<SiteContent> {
     },
     hours: { title: "Hours", lines: [`Open every day, ${h.opens} to ${h.closes}, weather permitting.`, `From ${s.opens} until ${s.closes}.`] },
     business: {
-      url: "https://www.bikelakeplacid.us",
+      url: "https://bikelakeplacid.com",
       address: { street: "455 Old Military Rd", city: "Lake Placid", state: "NY", zip: "12946" },
       priceRange: `$${Math.min(...all)}–$${Math.max(...all)}`,
       ...(opens24 && closes24 && { hours: { opens: opens24, closes: closes24 } }),
@@ -125,6 +125,6 @@ export async function getBikeContent(): Promise<SiteContent> {
     goodToKnow: questions,
     // The email is not editable (turph, 2026-10-16). The phone is still to be confirmed with Greg and
     // Kristen: the live footer shows 518-354-0777, the site's settings list 518-302-5473 (Clients n-bike-phone).
-    contact: { phone: contact?.phone || "518-354-0777", email: "info@bikelakeplacid.us" },
+    contact: { phone: contact?.phone || "518-354-0777", email: "info@bikelakeplacid.com" },
   };
 }
