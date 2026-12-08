@@ -12,6 +12,7 @@ const oldAddresses: Record<string, string> = {
   "/free-trial": "/",
   "/privacy-policy": "/",
   "/terms-and-conditions": "/",
+  "/s/Rental-agreement-BLP-v-May-2026.pdf": "/", // not hosted: signed at the shop (bre/client-supplied keeps it)
 };
 
 const config: NextConfig = {
