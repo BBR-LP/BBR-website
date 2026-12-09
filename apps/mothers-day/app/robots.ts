@@ -1,3 +1,5 @@
 import { editorRobots } from "@bbr/ui";
 
-export default editorRobots;
+export default function robots() {
+  return { ...editorRobots(), sitemap: "https://mothersdayrunlp.com/sitemap.xml" };
+}
