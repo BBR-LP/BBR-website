@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SiteLogo } from "./SiteLogo";
+import { tracked } from "./track";
 import { typeface } from "./typeface";
 import type { SiteInfo } from "./registry";
 import type { NavItem } from "./types";
@@ -40,8 +41,8 @@ export function SiteHeader({ site, nav, cta, ctaHref, others }: { site: SiteInfo
 
   const { color } = site.brand;
   const heading = typeface(site.brand, "heading");
-  const ctaButton = (
-    <a href={ctaHref} target="_blank" rel="noopener" className="inline-block shrink-0 rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity" style={{ background: color.primary_action, color: color.on_primary }}>
+  const ctaButton = (placement: "header" | "menu") => (
+    <a href={ctaHref} {...tracked("Main button", { placement, label: cta })} target="_blank" rel="noopener" className="inline-block shrink-0 rounded-full px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity" style={{ background: color.primary_action, color: color.on_primary }}>
       {cta}
     </a>
   );
@@ -60,7 +61,7 @@ export function SiteHeader({ site, nav, cta, ctaHref, others }: { site: SiteInfo
             <SiteLogo site={site} className="max-h-full w-auto object-contain py-1" />
           </a>
           {/* On phones the main button moves into the menu, so the logo keeps the center. */}
-          <div className="justify-self-end hidden sm:block">{ctaButton}</div>
+          <div className="justify-self-end hidden sm:block">{ctaButton("header")}</div>
         </div>
       </header>
 
@@ -87,7 +88,7 @@ export function SiteHeader({ site, nav, cta, ctaHref, others }: { site: SiteInfo
               </li>
             ))}
           </ul>
-          <div className="mt-8">{ctaButton}</div>
+          <div className="mt-8">{ctaButton("menu")}</div>
         </nav>
 
         <div className="mt-auto px-6 py-8 border-t" style={{ borderColor: color.neutral_border }}>
@@ -95,7 +96,7 @@ export function SiteHeader({ site, nav, cta, ctaHref, others }: { site: SiteInfo
           <ul className="mt-4 grid gap-3">
             {others.map((o) => (
               <li key={o.slug}>
-                <a href={o.url} className="hover:opacity-70 transition-opacity">{o.name}</a>
+                <a href={o.url} {...tracked("Sister site", { to: o.slug })} className="hover:opacity-70 transition-opacity">{o.name}</a>
               </li>
             ))}
           </ul>

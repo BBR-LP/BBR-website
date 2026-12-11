@@ -1,6 +1,7 @@
 import { Carousel } from "./Carousel";
 import { CurrentYear } from "./CurrentYear";
 import { SiteLogo } from "./SiteLogo";
+import { tracked, type Tracked } from "./track";
 import { typeface } from "./typeface";
 import type { SiteInfo } from "./registry";
 import type { Race } from "./runsignup";
@@ -38,9 +39,9 @@ export function Gallery({ gallery, color, heading }: { gallery: { title: string;
   );
 }
 
-export function MainButton({ href, label, color }: { href: string; label: string; color: Palette }) {
+export function MainButton({ href, label, placement, color }: { href: string; label: string; placement: "after-hero" | "prices"; color: Palette }) {
   return (
-    <a href={href} target="_blank" rel="noopener" className="inline-block rounded-full px-6 py-3 text-sm font-medium hover:opacity-90 transition-opacity"
+    <a href={href} {...tracked("Main button", { placement, label })} target="_blank" rel="noopener" className="inline-block rounded-full px-6 py-3 text-sm font-medium hover:opacity-90 transition-opacity"
       style={{ background: color.primary_action, color: color.on_primary }}>{label}</a>
   );
 }
@@ -68,7 +69,7 @@ export function RaceDay({ race, href, cta, color, heading }: { race: Race | null
       ) : (
         <p className="mt-4 text-center text-lg" style={{ color: color.neutral_text_muted }}>See the date, events and prices on the sign-up page.</p>
       )}
-      <div className="mt-8 text-center"><MainButton href={href} label={race && !race.open ? "See the race" : cta} color={color} /></div>
+      <div className="mt-8 text-center"><MainButton href={href} label={race && !race.open ? "See the race" : cta} placement="after-hero" color={color} /></div>
     </section>
   );
 }
@@ -106,7 +107,7 @@ export function Rates({ rates, hours, href, cta, color, heading }: { rates: Rate
           {hours.lines.map((l) => <p key={l} className="mt-1">{l}</p>)}
         </div>
       )}
-      <div className="mt-8 text-center"><MainButton href={href} label={cta} color={color} /></div>
+      <div className="mt-8 text-center"><MainButton href={href} label={cta} placement="prices" color={color} /></div>
     </section>
   );
 }
@@ -120,7 +121,7 @@ export function BookBand({ book, href, cta, color, dark, onDark, heading }: { bo
           <h2 className="text-3xl" style={heading}>{book.title}</h2>
           <p className="mt-2 text-lg opacity-85">{book.line}</p>
         </div>
-        <a href={href} target="_blank" rel="noopener" className="self-start md:self-auto shrink-0 rounded-full bg-white px-7 py-3.5 font-medium hover:opacity-90 transition-opacity"
+        <a href={href} {...tracked("Main button", { placement: "after-hero", label: cta })} target="_blank" rel="noopener" className="self-start md:self-auto shrink-0 rounded-full bg-white px-7 py-3.5 font-medium hover:opacity-90 transition-opacity"
           style={{ color: color.primary_action }}>{cta}</a>
       </div>
     </section>
@@ -150,7 +151,7 @@ export function Merch({ merch, color, heading }: { merch: NonNullable<SiteConten
           </div>
           <div className="md:col-span-5 md:border-l-2 md:pl-8" style={{ borderColor: color.brand_secondary }}>
             <p className="text-lg leading-relaxed" style={{ color: color.neutral_text }}>{merch.line}</p>
-            <a href={merch.href} target="_blank" rel="noopener" className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-medium transition-opacity hover:opacity-90"
+            <a href={merch.href} {...tracked("Merchandise", {})} target="_blank" rel="noopener" className="mt-6 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-medium transition-opacity hover:opacity-90"
               style={{ background: color.primary_action, color: color.on_primary }}>
               {merch.cta}
               <span aria-hidden>↗</span>
@@ -166,13 +167,13 @@ export function Merch({ merch, color, heading }: { merch: NonNullable<SiteConten
 export function MapButtons({ place, color }: { place: Place; color: Palette }) {
   const q = encodeURIComponent(place.query);
   const links = [
-    { label: "Apple Maps", href: `https://maps.apple.com/?q=${q}` },
-    { label: "Google Maps", href: `https://www.google.com/maps/search/?api=1&query=${q}` },
+    { app: "apple" as const, label: "Apple Maps", href: `https://maps.apple.com/?q=${q}` },
+    { app: "google" as const, label: "Google Maps", href: `https://www.google.com/maps/search/?api=1&query=${q}` },
   ];
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {links.map((l) => (
-        <a key={l.label} href={l.href} target="_blank" rel="noopener" className="rounded-full border px-4 py-2 text-sm hover:opacity-80 transition-opacity"
+        <a key={l.label} href={l.href} {...tracked("Directions", { app: l.app, place: place.label })} target="_blank" rel="noopener" className="rounded-full border px-4 py-2 text-sm hover:opacity-80 transition-opacity"
           style={{ borderColor: color.neutral_border_strong }}>Open in {l.label}</a>
       ))}
     </div>
@@ -223,7 +224,7 @@ export function LocationSection({ location, color, heading }: { location: Locati
           </div>
           <div className={`mt-12 grid gap-6 ${location.maps.length > 1 ? "sm:grid-cols-3" : "max-w-sm mx-auto"}`}>
             {location.maps.map((m) => (
-              <a key={m.src} href={m.src} target="_blank" rel="noopener" className="group block">
+              <a key={m.src} href={m.src} {...tracked("Course map", { race: m.label })} target="_blank" rel="noopener" className="group block">
                 <img src={m.src} alt={`${m.label} course map`} className="w-full rounded-lg border" style={{ borderColor: color.neutral_border }} />
                 <span className="mt-2 block text-center text-sm group-hover:underline" style={{ color: color.neutral_text_muted }}>{m.label} course map (tap to enlarge)</span>
               </a>
@@ -259,7 +260,7 @@ export function GoodToKnow({ items, color, heading }: { items: { q: string; a: s
 // `color` is the page's own palette: the card sits on this site's page, showing another site's logo.
 export function SisterSite({ site, color }: { site: SiteInfo; color: Palette }) {
   return (
-    <a href={site.url}
+    <a href={site.url} {...tracked("Sister site", { to: site.slug })}
       className="flex flex-col items-center gap-4 rounded-lg border p-8 transition-colors hover:border-[var(--hover)]"
       style={{ borderColor: color.neutral_border, ["--hover" as string]: color.neutral_border_strong }}>
       <div className="h-16 flex items-center rounded px-2" style={site.logoOnDark ? { background: site.brand.color.brand_primary } : undefined}>
@@ -297,17 +298,17 @@ const SOCIAL = [
 export function Footer({ site, contact, social, address, dark }: { site: SiteInfo; contact: SiteContent["contact"]; social?: SiteContent["social"]; address?: string; dark: string }) {
   const accounts = SOCIAL.filter((s) => social?.[s.key]);
   const actions = [
-    contact.phone && { label: "Call", value: contact.phone, href: `tel:+1${contact.phone.replace(/\D/g, "")}` },
-    address && { label: "Directions", value: address, href: `https://maps.google.com/?q=${encodeURIComponent(address)}` },
-    { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
-  ].filter((a): a is { label: string; value: string; href: string } => Boolean(a));
+    contact.phone && { label: "Call", value: contact.phone, href: `tel:+1${contact.phone.replace(/\D/g, "")}`, track: tracked("Call", { placement: "footer" }) },
+    address && { label: "Directions", value: address, href: `https://maps.google.com/?q=${encodeURIComponent(address)}`, track: tracked("Directions", { app: "footer", place: "Address" }) },
+    { label: "Email", value: contact.email, href: `mailto:${contact.email}`, track: tracked("Email", { placement: "footer" }) },
+  ].filter((a): a is { label: string; value: string; href: string; track: Tracked } => Boolean(a));
 
   return (
     <footer id="visit" className="mt-auto scroll-mt-20" style={{ background: dark, color: site.brand.color.brand_on_dark }}>
       <div className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid gap-3 sm:grid-cols-3">
           {actions.map((a) => (
-            <a key={a.label} href={a.href}
+            <a key={a.label} href={a.href} {...a.track}
               className="flex min-h-16 flex-col justify-center rounded-lg bg-white/10 px-5 py-4 hover:bg-white/15 transition-colors">
               <span className="text-xs uppercase tracking-widest opacity-70">{a.label}</span>
               <span className="mt-1 break-words">{a.value}</span>

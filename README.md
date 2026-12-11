@@ -114,7 +114,8 @@ story, prices and hours, location, Good to know, sister-site cards, footer, plus
 - **`registry.ts`** is the one list of the four sites: name, live address, logo, brand tokens and
   search description. A site's description is also the text on its card on the other sites.
 - **Visit counts:** every site's root layout renders `<SiteAnalytics />` (`src/SiteAnalytics.tsx`), Vercel's
-  cookieless Web Analytics. The staff screens (`/edit`, `/keystatic`) are not counted. Web Analytics also has to be
+  cookieless Web Analytics. The staff screens (`/edit`, `/keystatic`) are not counted. Button clicks are counted
+  too: spread `tracked(event, detail)` (`src/template/track.ts`) on a link. Web Analytics also has to be
   switched on in each Vercel project, or the script is a 404.
 - **`brands/*.json`** are copies of `bre/{site}/assets/brand-tokens.json` (the source of truth).
 - **Each app** supplies only its own content (`apps/boat/boat-content.ts`), its photos in `public/`,
