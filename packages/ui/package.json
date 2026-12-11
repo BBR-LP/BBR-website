@@ -17,5 +17,8 @@
     "@keystatic/core": "^0.6.9",
     "@types/react": "^19",
     "next": "16.4.3"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
   }
 }
