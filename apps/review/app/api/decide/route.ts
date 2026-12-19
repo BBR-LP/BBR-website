@@ -1,7 +1,5 @@
 import { access, sameOrigin } from "@/lib/auth";
-import { CAROUSEL_LIMIT, SITES, SLOTS, bannerCandidates, carouselCandidates, type Action, type Decision, type Placement, type Site } from "@/lib/types";
-
-const ACTIONS: Action[] = ["use", "keep_off", "unsure", "clear"];
+import { ACTIONS, CAROUSEL_LIMIT, SITES, SLOTS, bannerCandidates, carouselCandidates, type Decision, type Placement, type Site } from "@/lib/types";
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: "That did not come from the review page." }, { status: 403 });
@@ -11,9 +9,12 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   const who = typeof b?.who === "string" ? b.who.trim().slice(0, 40) : "";
   if (!who) return Response.json({ error: "Type your first name at the top first." }, { status: 400 });
-  if (!ACTIONS.includes(b?.action) && b?.action !== "place") return Response.json({ error: "bad action" }, { status: 400 });
+  if (!(ACTIONS as readonly string[]).includes(b?.action) && b?.action !== "place") return Response.json({ error: "bad action" }, { status: 400 });
   try {
-    const batch = await a.store.loadBatch();
+    // The batch is kept for a minute between taps; a photo it does not have makes one fresh read before giving up.
+    const wanted: string[] = [b.sha, ...(Array.isArray(b.shas) ? b.shas : [])].filter((x) => typeof x === "string");
+    let batch = await a.store.loadBatch();
+    if (wanted.some((s) => !batch.photos.some((p) => p.sha256 === s))) batch = await a.store.loadBatch(true);
     if (b.action === "place") {
       if (!SITES.includes(b.site) || !SLOTS.includes(b.slot)) return Response.json({ error: "bad place" }, { status: 400 });
       const { choices } = await a.store.readDecisions();

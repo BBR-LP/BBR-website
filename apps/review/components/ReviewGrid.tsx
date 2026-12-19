@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CAROUSEL_LIMIT, CAROUSEL_MIN, SITES, SITE_NAMES, bannerCandidates, carouselCandidates, placeKey, type Action, type Decision, type Photo, type Placement, type Places, type Site } from "@/lib/types";
 
 type Item = Omit<Photo, "reasons">;
@@ -30,8 +30,59 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
   const [who, setWho] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState<string | null>(null);
+  // Every photo (or place) with a save in flight, each tracked by itself: two quick taps on different photos do not
+  // lock each other's buttons, and one failing does not undo the other on screen (audit 005, M2).
+  const [inFlight, setInFlight] = useState<ReadonlySet<string>>(new Set());
+  const inFlightRef = useRef<Set<string>>(new Set());
+  const track = (key: string, on: boolean) => {
+    if (on) inFlightRef.current.add(key);
+    else inFlightRef.current.delete(key);
+    setInFlight(new Set(inFlightRef.current));
+  };
   const [open, setOpen] = useState<Item | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // The photo viewer: Escape closes it, focus moves into it and goes back to the photo that opened it.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+      if (e.key === "Tab") {
+        e.preventDefault(); // the viewer has one control
+        closeRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      opener?.focus?.();
+    };
+  }, [open]);
+
+  // Coming back to the page (switching tabs, unlocking the phone) or waiting on it: pick up what the other person chose.
+  // Skipped while one of our own saves is in flight, so a refresh never shows a choice half-saved.
+  const refresh = useCallback(async () => {
+    if (inFlightRef.current.size > 0 || document.visibilityState !== "visible") return;
+    try {
+      const r = await fetch("/api/log", { cache: "no-store" });
+      if (!r.ok || inFlightRef.current.size > 0) return;
+      const j = await r.json();
+      setDecisions(j.choices);
+      setPlaces(j.places);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    const t = setInterval(refresh, 30_000);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+      clearInterval(t);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     try {
@@ -83,7 +134,13 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       return;
     }
     setError("");
-    const before = decisions;
+    const prev = decisions[p.sha256];
+    const undo = () => setDecisions((d) => {
+      const n = { ...d };
+      if (prev) n[p.sha256] = prev;
+      else delete n[p.sha256];
+      return n;
+    });
     const site = extra.site ?? decisions[p.sha256]?.site ?? p.site;
     // Same rule as the decide route: a Use on a photo showing children is that photo's OK.
     const children_ok = action === "use" && p.people === "minors" ? true : undefined;
@@ -94,7 +151,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       else n[p.sha256] = optimistic;
       return n;
     });
-    setSaving(p.sha256);
+    track(p.sha256, true);
     try {
       const r = await fetch("/api/decide", {
         method: "POST",
@@ -103,16 +160,16 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       });
       const body = await r.json();
       if (r.status === 401 || body.signedOut) {
-        setDecisions(before);
+        undo();
         setError("SIGNED_OUT");
         return;
       }
       if (!r.ok) throw new Error(body.error ?? "Not saved");
     } catch (e) {
-      setDecisions(before);
+      undo();
       setError(`Not saved: ${(e as Error).message}. Please try again.`);
     } finally {
-      setSaving(null);
+      track(p.sha256, false);
     }
   }
 
@@ -123,10 +180,16 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       return;
     }
     setError("");
-    const before = places;
     const key = placeKey(site, line.slot);
+    const prev = places[key];
+    const undo = () => setPlaces((x) => {
+      const n = { ...x };
+      if (prev) n[key] = prev;
+      else delete n[key];
+      return n;
+    });
     setPlaces((x) => ({ ...x, [key]: { at: new Date().toISOString(), who: who.trim(), action: "place", site, ...line } }));
-    setSaving(busy);
+    track(busy, true);
     try {
       const r = await fetch("/api/decide", {
         method: "POST",
@@ -135,16 +198,16 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
       });
       const body = await r.json();
       if (r.status === 401 || body.signedOut) {
-        setPlaces(before);
+        undo();
         setError("SIGNED_OUT");
         return;
       }
       if (!r.ok) throw new Error(body.error ?? "Not saved");
     } catch (e) {
-      setPlaces(before);
+      undo();
       setError(`Not saved: ${(e as Error).message}. Please try again.`);
     } finally {
-      setSaving(null);
+      track(busy, false);
     }
   }
   const makeBanner = (p: Item, site: Site) => place(site, { slot: "home-banner", sha: p.sha256 }, p.sha256);
@@ -374,7 +437,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                           <div className="grid grid-cols-2 gap-2">
                             {canBanner ? (
                               <button
-                                disabled={isBanner || saving === p.sha256}
+                                disabled={isBanner || inFlight.has(p.sha256)}
                                 aria-pressed={isBanner}
                                 onClick={() => makeBanner(p, here.site)}
                                 className={`min-h-12 rounded-lg border px-2 py-2 text-sm font-semibold ${isBanner ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
@@ -385,7 +448,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                               <p className="flex min-h-12 items-center justify-center rounded-lg bg-stone-50 px-2 text-center text-xs text-stone-500">Too narrow for the banner or story photo</p>
                             )}
                             <button
-                              disabled={saving === p.sha256 || (!inCarousel && full)}
+                              disabled={inFlight.has(p.sha256) || (!inCarousel && full)}
                               aria-pressed={inCarousel}
                               onClick={() => toggleCarousel(p, here.site, here.carousel)}
                               className={`min-h-12 rounded-lg border px-2 py-2 text-sm font-semibold disabled:opacity-50 ${inCarousel ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
@@ -394,7 +457,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                             </button>
                             {canBanner && (
                               <button
-                                disabled={isStory || saving === p.sha256}
+                                disabled={isStory || inFlight.has(p.sha256)}
                                 aria-pressed={isStory}
                                 onClick={() => makeStory(p, here.site)}
                                 className={`col-span-2 min-h-12 rounded-lg border px-2 py-2 text-sm font-semibold ${isStory ? "border-sky-700 bg-sky-700 text-white" : "border-stone-300 bg-white"}`}
@@ -488,7 +551,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
                         <button
                           key={a}
                           aria-pressed={on}
-                          disabled={saving === p.sha256 || (a === "use" && needsSite && !chosenSite)}
+                          disabled={inFlight.has(p.sha256) || (a === "use" && needsSite && !chosenSite)}
                           onClick={() => decide(p, on ? "clear" : a, { site: chosenSite || null, note: d?.note })}
                           className={`min-h-12 rounded-lg border px-2 py-2.5 text-sm font-semibold disabled:opacity-40 ${on ? color : "border-stone-300 bg-white"}`}
                         >
@@ -532,6 +595,7 @@ export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]
 
       {open && (
         <div className="fixed inset-0 z-30 flex flex-col bg-black/90 p-4" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label="Photo">
+          <button ref={closeRef} onClick={() => setOpen(null)} className="self-end rounded-md bg-white/90 px-4 py-2 text-base font-semibold text-stone-900" aria-label="Close the photo">Close ✕</button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/api/thumb/${open.sha256}`} alt={open.scene_text ?? ""} className="min-h-0 flex-1 object-contain" />
           <p className="pt-3 text-center text-white">{niceDate(open.taken)}{open.scene_text ? ` · ${open.scene_text}` : ""} · tap to close</p>

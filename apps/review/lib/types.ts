@@ -15,7 +15,7 @@ export type Photo = {
   site: Site | null;
   taken: string | null;
   kind: "camera" | "copy" | "screenshot";
-  people: "none" | "few" | "crowd" | "identifiable" | "minors" | "unknown";
+  people: (typeof PEOPLE)[number];
   hero: boolean;
   scene_text: string | null;
   width: number;
@@ -29,8 +29,13 @@ export type Photo = {
   dropbox_removed?: boolean; // deleted from Dropbox after the sort: nothing to show, so the page leaves it out
 };
 
-export type Action = "use" | "keep_off" | "unsure" | "clear";
-export type Decision = { at: string; who: string; sha: string; action: Action; site?: Site | null; note?: string; children_ok?: boolean; by?: string };
+// The log's contract with photo-tools (review.py) is written down in BBR-photo-data/schema/contract.json; tools/test-contract.mjs
+// checks these constants against it, so a word added on one side and not the other fails a test instead of a review session.
+export const SCHEMA_VERSION = 1; // written on every new log line as `v`; a line without it is version 1
+export const ACTIONS = ["use", "keep_off", "unsure", "clear"] as const;
+export type Action = (typeof ACTIONS)[number];
+export const PEOPLE = ["unknown", "none", "few", "crowd", "identifiable", "minors"] as const;
+export type Decision = { v?: number; at: string; who: string; sha: string; action: Action; site?: Site | null; note?: string; children_ok?: boolean; by?: string };
 
 // A place on a site's page photos are chosen for. Same words as the editing screen's "Where it's used"
 // (packages/ui/src/template/photo-slots.ts); photo-tools publish ticks it on the photos' records, and the review
@@ -43,7 +48,7 @@ export const CAROUSEL_MIN = 3;
 export const CAROUSEL_LIMIT = 10;
 // "These photos go in this slot", one more line in the same log. The latest per site and slot wins:
 // "boat/home-banner" -> the line that chose it. A carousel line carries the whole list, so an empty list clears it.
-export type Placement = { at: string; who: string; sha?: string; shas?: string[]; action: "place"; site: Site; slot: Slot; by?: string };
+export type Placement = { v?: number; at: string; who: string; sha?: string; shas?: string[]; action: "place"; site: Site; slot: Slot; by?: string };
 export type Places = Record<string, Placement>;
 export const placeKey = (site: Site, slot: Slot) => `${site}/${slot}`;
 

@@ -34,6 +34,9 @@ if (arg("--batch")) put("batches/2026-10-22/sorted.json", fs.readFileSync(arg("-
 const commits = [];
 let expired = false;
 let conflictOnce = flag("--conflict-once");
+let rateLimited = 0; // armed by /__ratelimit?n=: the next n saves are refused the way GitHub's secondary limit refuses them
+const gets = {}; // "<path>|raw or json" -> how many times it was read (/__gets)
+const BIG = 1_000_000; // GitHub's contents API gives no content in its JSON answer above 1 MB; only the raw form carries it
 
 const json = (res, status, body, extra = {}) => {
   res.writeHead(status, { "Content-Type": "application/json", ...extra });
@@ -50,6 +53,9 @@ http
     if (p === "/__file") return json(res, 200, { text: files.get(url.searchParams.get("path"))?.buf.toString() ?? null });
     if (p === "/__expire") { TOKEN = "revoked"; expired = true; return json(res, 200, { ok: true }); }
     if (p === "/__mints") return json(res, 200, { mints });
+    if (p === "/__gets") return json(res, 200, gets);
+    if (p === "/__seed" && req.method === "POST") { const b = JSON.parse(await readBody(req)); put(b.path, Buffer.from(b.text)); return json(res, 200, { ok: true, bytes: Buffer.byteLength(b.text) }); }
+    if (p === "/__ratelimit") { rateLimited = Number(url.searchParams.get("n") ?? 0); return json(res, 200, { ok: true }); }
 
     const inst = p.match(/^\/repos\/([^/]+)\/([^/]+)\/installation$/);
     if (inst) return validJwt(req.headers.authorization ?? "") ? json(res, 200, { id: 777 }) : json(res, 401, { message: "A JSON web token could not be decoded" });
@@ -70,17 +76,21 @@ http
     if (req.method === "GET") {
       const hit = files.get(path);
       if (hit) {
-        if ((req.headers.accept ?? "").includes("raw")) { res.writeHead(200, { "Content-Type": "application/octet-stream" }); return res.end(hit.buf); }
-        return json(res, 200, { name: path.split("/").pop(), path, type: "file", sha: hit.sha, encoding: "base64", content: hit.buf.toString("base64").replace(/(.{60})/g, "$1\n") });
+        const isRaw = (req.headers.accept ?? "").includes("raw");
+        gets[`${path}|${isRaw ? "raw" : "json"}`] = (gets[`${path}|${isRaw ? "raw" : "json"}`] ?? 0) + 1;
+        if (isRaw) { res.writeHead(200, { "Content-Type": "application/octet-stream" }); return res.end(hit.buf); }
+        const big = hit.buf.length > BIG;
+        return json(res, 200, { name: path.split("/").pop(), path, type: "file", sha: hit.sha, size: hit.buf.length, encoding: big ? "none" : "base64", content: big ? "" : hit.buf.toString("base64").replace(/(.{60})/g, "$1\n") });
       }
       const kids = new Map();
       for (const k of files.keys()) if (k.startsWith(path + "/")) { const rest = k.slice(path.length + 1); const name = rest.split("/")[0]; kids.set(name, rest.includes("/") ? "dir" : "file"); }
       if (kids.size === 0) return json(res, 404, { message: "Not Found" });
-      return json(res, 200, [...kids].map(([name, type]) => ({ name, type, path: `${path}/${name}` })));
+      return json(res, 200, [...kids].map(([name, type]) => ({ name, type, path: `${path}/${name}`, sha: files.get(`${path}/${name}`)?.sha, size: files.get(`${path}/${name}`)?.buf.length })));
     }
     if (req.method === "PUT") {
       if (flag("--readonly")) return json(res, 403, { message: "Resource not accessible by integration" });
       const b = JSON.parse(await readBody(req));
+      if (rateLimited > 0 && path.startsWith("decisions/")) { rateLimited--; return json(res, 403, { message: "You have exceeded a secondary rate limit. Please wait a few minutes before you try again." }, { "Retry-After": "1" }); }
       const hit = files.get(path);
       if (conflictOnce && path.startsWith("decisions/")) { conflictOnce = false; return json(res, 409, { message: `${path} does not match` }); }
       if (hit && !b.sha) return json(res, 422, { message: "Invalid request. \"sha\" wasn't supplied." });
