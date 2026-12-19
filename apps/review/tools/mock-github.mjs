@@ -1,5 +1,5 @@
 // A stand-in for GitHub, only for testing the review page's data repo without the real GitHub App.
-//   node tools/mock-github.mjs --private-key <app.pem> [--app-id 12345] --batch <sorted.json> [--port 3499] [--readonly] [--no-access] [--conflict-once]
+//   node tools/mock-github.mjs --private-key <app.pem> [--app-id 12345] --batch <sorted.json> [--port 3499] [--tenant <tenant.json>] [--readonly] [--no-access] [--conflict-once]
 // Speaks the parts of GitHub the page uses: the app's installation lookup and token (checking the app's signed
 // JWT against the given key), /repos/<o>/<r>, and the contents API (list, read raw or JSON, create or update with
 // a sha). Extra test controls: /__commits, /__file?path=, /__expire (next token is refused once), /__mints.
@@ -30,6 +30,7 @@ const put = (p, buf) => files.set(p, { buf, sha: sha1(buf) });
 put("batches/.gitkeep", Buffer.alloc(0));
 put("decisions/.gitkeep", Buffer.alloc(0));
 if (arg("--batch")) put("batches/2026-10-22/sorted.json", fs.readFileSync(arg("--batch")));
+if (arg("--tenant")) put("tenant.json", fs.readFileSync(arg("--tenant"))); // the customer's settings, at the top of the data repo
 
 const commits = [];
 let expired = false;

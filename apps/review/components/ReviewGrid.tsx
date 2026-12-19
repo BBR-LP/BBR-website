@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CAROUSEL_LIMIT, CAROUSEL_MIN, SITES, SITE_NAMES, bannerCandidates, carouselCandidates, placeKey, type Action, type Decision, type Photo, type Placement, type Places, type Site } from "@/lib/types";
+import { CAROUSEL_LIMIT, CAROUSEL_MIN, bannerCandidates, carouselCandidates, placeKey, type Action, type Decision, type Photo, type Placement, type Places, type Site } from "@/lib/types";
+import type { TenantSite } from "@/lib/tenant";
 
 type Item = Omit<Photo, "reasons">;
 type Sec = { key: string; label: string; note?: string; items: Item[] };
@@ -18,15 +19,18 @@ const niceDate = (t: string | null) =>
 // The page has two steps, always both on screen: sort the photos (Use / Keep off, section by section), then put
 // them on the websites (one business at a time: its banner and its carousel).
 type Step = "sort" | "place";
-// Sites whose page is on the template, so it shows the banner and carousel chosen here; Run will when it moves onto it.
-const ON_TEMPLATE: Site[] = ["boat", "bike", "mothers-day"];
 
-export function ReviewGrid({ sections, initial, made, login }: { sections: Sec[]; initial: { choices: Record<string, Decision>; places: Places }; made: string; login?: string }) {
+export function ReviewGrid({ sections, sites, initial, made, login }: { sections: Sec[]; sites: TenantSite[]; initial: { choices: Record<string, Decision>; places: Places }; made: string; login?: string }) {
+  // From the customer's tenant.json. Sites whose page is on the template show the banner and carousel chosen here
+  // (marked `on_template`); the others are told theirs will come later.
+  const SITES = useMemo(() => sites.map((s) => s.id), [sites]);
+  const SITE_NAMES = useMemo(() => Object.fromEntries(sites.map((s) => [s.id, s.name])) as Record<string, string>, [sites]);
+  const ON_TEMPLATE = useMemo(() => sites.filter((s) => s.on_template).map((s) => s.id), [sites]);
   const [decisions, setDecisions] = useState(initial.choices);
   const [places, setPlaces] = useState(initial.places);
   const [step, setStep] = useState<Step>("sort");
   const [tab, setTab] = useState(sections[0]?.key ?? "");
-  const [placeSite, setPlaceSite] = useState<Site>(ON_TEMPLATE[0]);
+  const [placeSite, setPlaceSite] = useState<Site>(ON_TEMPLATE[0] ?? SITES[0]);
   const [who, setWho] = useState("");
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [error, setError] = useState("");

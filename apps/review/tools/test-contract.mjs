@@ -14,13 +14,18 @@ const c = JSON.parse(fs.readFileSync(path.join(data, "schema", "contract.json"),
 
 // Compile the page's own lib files (types and fold have no other imports) and load them.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "contract-"));
-for (const f of ["types", "fold", "mode"]) {
+for (const f of ["types", "fold", "mode", "tenant"]) {
   const out = ts.transpileModule(fs.readFileSync(path.join("lib", `${f}.ts`), "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   fs.writeFileSync(path.join(tmp, `${f}.mjs`), out.replaceAll('"./types"', '"./types.mjs"'));
 }
 const T = await import(pathToFileURL(path.join(tmp, "types.mjs")));
 const F = await import(pathToFileURL(path.join(tmp, "fold.mjs")));
 const M = await import(pathToFileURL(path.join(tmp, "mode.mjs")));
+const TN = await import(pathToFileURL(path.join(tmp, "tenant.mjs")));
+// The customer's own settings, as the page reads them from the data repo.
+const tenantText = fs.readFileSync(path.join(data, "tenant.json"), "utf8");
+const tenant = TN.parseTenant(tenantText);
+const ids = TN.siteIds(tenant);
 const lines = (n) => fs.readFileSync(path.join(data, "schema", c.fixtures[n]), "utf8").split("\n").filter((l) => l.trim());
 const results = [];
 const check = (name, fn) => { try { fn(); results.push(["PASS", name]); } catch (e) { results.push(["FAIL", `${name}: ${e.message}`]); } };
@@ -40,8 +45,7 @@ check("a typed name is one short plain line", () => {
   assert.equal(M.cleanWho(42), "");
 });
 check("the words match", () => {
-  assert.deepEqual([...T.SITES], c.sites);
-  assert.deepEqual(T.SITE_NAMES, c.site_names);
+  for (const s of c.fixture_sites) assert.ok(ids.includes(s), `the tenant must define the site ${s} the fixtures use`);
   assert.deepEqual([...T.SLOTS], c.slots);
   assert.deepEqual([...T.ACTIONS], c.actions);
   assert.deepEqual([...T.PEOPLE], c.people);
@@ -49,16 +53,28 @@ check("the words match", () => {
   assert.equal(T.CAROUSEL_LIMIT, c.carousel.max);
   assert.equal(T.SCHEMA_VERSION, c.schema_version);
 });
-check("every valid line is understood", () => { for (const l of lines("valid")) assert.ok(F.parseLine(l), l); });
-check("every invalid line is skipped", () => { for (const l of lines("invalid")) assert.equal(F.parseLine(l), null, l); });
+check("the tenant file is understood, and bad ones are refused in words", () => {
+  assert.ok(tenant.sites.length > 0 && tenant.sites.every((x) => x.name && x.dir));
+  const ok = { version: 1, sites: [{ id: "shop", name: "Shop", dir: "shop" }] };
+  assert.deepEqual(TN.siteIds(TN.parseTenant(JSON.stringify(ok))), ["shop"]);
+  for (const bad of ["not json", "{}", JSON.stringify({ ...ok, version: 2 }), JSON.stringify({ ...ok, sites: [] }), JSON.stringify({ ...ok, sites: [{ id: "A b", name: "x", dir: "x" }] }), JSON.stringify({ ...ok, sites: [ok.sites[0], ok.sites[0]] })])
+    assert.throws(() => TN.parseTenant(bad), /tenant\.json/);
+});
+check("a site the tenant does not list is skipped, one it lists is understood", () => {
+  const place = JSON.stringify({ v: 1, at: "2026-12-19T10:00:00Z", who: "t", action: "place", site: "shop", slot: "home-banner", sha: "a".repeat(64) });
+  assert.equal(F.parseLine(place, ["boat"]), null);
+  assert.ok(F.parseLine(place, ["shop"]));
+});
+check("every valid line is understood", () => { for (const l of lines("valid")) assert.ok(F.parseLine(l, ids), l); });
+check("every invalid line is skipped", () => { for (const l of lines("invalid")) assert.equal(F.parseLine(l, ids), null, l); });
 check("the valid log folds to what the contract says", () => {
-  const f = F.fold(lines("valid"));
+  const f = F.fold(lines("valid"), ids);
   assert.equal(Object.keys(f.choices).length, c.fixtures.valid_folds_to.choices);
   assert.equal(Object.keys(f.places).length, c.fixtures.valid_folds_to.places);
   assert.equal(f.skipped, c.fixtures.valid_folds_to.skipped);
 });
 check("damaged lines are counted, not fatal", () => {
-  const f = F.fold([...lines("invalid"), ...lines("valid")]);
+  const f = F.fold([...lines("invalid"), ...lines("valid")], ids);
   assert.equal(f.skipped, lines("invalid").length);
   assert.equal(Object.keys(f.choices).length, c.fixtures.valid_folds_to.choices);
 });

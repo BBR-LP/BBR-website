@@ -1,13 +1,7 @@
 // Names and types shared by the page and the server. No file access in here: the browser imports this.
 
-export const SITES = ["boat", "bike", "run", "mothers-day"] as const;
-export type Site = (typeof SITES)[number];
-export const SITE_NAMES: Record<Site, string> = {
-  boat: "Mirror Lake Boat Rental",
-  bike: "Bike Lake Placid",
-  run: "Lake Placid Marathon",
-  "mothers-day": "Mother's Day 10K",
-};
+// A site id is whatever the customer's tenant.json says (lib/tenant.ts); nothing is fixed in this code.
+export type Site = string;
 
 export type Photo = {
   file: string;
@@ -76,14 +70,14 @@ export type Section = { key: string; label: string; note?: string; items: Photo[
 
 // The same grouping as the PDF contact sheet: one row per scene (near-duplicates hidden), originals by
 // business, children first, then the unsure ones, then small copies.
-export function sections(photos: Photo[]): Section[] {
+export function sections(photos: Photo[], sites: { id: string; name: string }[]): Section[] {
   const keepers = photos.filter((p) => !p.near_duplicate_of && !p.dropbox_removed);
   const originals = keepers.filter((p) => p.kind === "camera" && p.usable.web);
   const byDate = (a: Photo, b: Photo) => (a.taken ?? "").localeCompare(b.taken ?? "");
-  const out: Section[] = SITES.map((s) => ({
-    key: s,
-    label: SITE_NAMES[s],
-    items: originals.filter((p) => p.site === s && p.people !== "minors").sort(byDate),
+  const out: Section[] = sites.map((s) => ({
+    key: s.id,
+    label: s.name,
+    items: originals.filter((p) => p.site === s.id && p.people !== "minors").sort(byDate),
   }));
   out.push({
     key: "children",

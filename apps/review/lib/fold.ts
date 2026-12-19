@@ -1,4 +1,4 @@
-import { ACTIONS, SCHEMA_VERSION, SITES, SLOTS, placeKey, type Decision, type Placement, type Places } from "./types";
+import { ACTIONS, SCHEMA_VERSION, SLOTS, placeKey, type Decision, type Placement, type Places } from "./types";
 
 // Every selection is one line in an append-only log: who, when, what. Nothing is ever rewritten.
 // The latest line per photo wins; a "clear" removes the choice. A "place" line (this photo is the banner)
@@ -7,7 +7,7 @@ import { ACTIONS, SCHEMA_VERSION, SITES, SLOTS, placeKey, type Decision, type Pl
 // version understands, or is from a newer version is skipped and counted, and the rest is used.
 export type Folded = { choices: Record<string, Decision>; places: Places; skipped: number };
 
-export function parseLine(line: string): Decision | Placement | null {
+export function parseLine(line: string, siteIds: readonly string[]): Decision | Placement | null {
   let d: unknown;
   try {
     d = JSON.parse(line);
@@ -19,19 +19,19 @@ export function parseLine(line: string): Decision | Placement | null {
   if (typeof x.at !== "string" || Number.isNaN(Date.parse(x.at))) return null;
   if (x.v !== undefined && (typeof x.v !== "number" || x.v > SCHEMA_VERSION)) return null;
   if (x.action === "place") {
-    if (!(SITES as readonly unknown[]).includes(x.site) || !(SLOTS as readonly unknown[]).includes(x.slot)) return null;
+    if (!(siteIds as readonly unknown[]).includes(x.site) || !(SLOTS as readonly unknown[]).includes(x.slot)) return null;
     return d as Placement;
   }
   if (!(ACTIONS as readonly unknown[]).includes(x.action) || typeof x.sha !== "string") return null;
   return d as Decision;
 }
 
-export function fold(lines: string[]): Folded {
+export function fold(lines: string[], siteIds: readonly string[]): Folded {
   const all: (Decision | Placement)[] = [];
   let skipped = 0;
   for (const l of lines) {
     if (!l.trim()) continue;
-    const d = parseLine(l.trim());
+    const d = parseLine(l.trim(), siteIds);
     if (d) all.push(d);
     else skipped++;
   }

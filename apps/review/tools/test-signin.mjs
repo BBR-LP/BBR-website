@@ -1,5 +1,5 @@
 // End-to-end check of email-link sign-in against stand-ins for GitHub and Resend. Run from apps/review:
-//   node tools/test-signin.mjs <sorted.json>
+//   node tools/test-signin.mjs <sorted.json> [tenant.json]      (tenant default: PHOTO_DATA_DIR/tenant.json, else ../../../photo-data/tenant.json)
 // Starts the stand-ins and the page itself, exercises it over HTTP, prints PASS/FAIL per check, stops everything.
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -10,6 +10,7 @@ import path from "node:path";
 
 const batch = process.argv[2];
 if (!batch) throw new Error("usage: node tools/test-signin.mjs <sorted.json>");
+const tenantFile = process.argv[3] ?? path.join(process.env.PHOTO_DATA_DIR ?? "../../../photo-data", "tenant.json");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "signin-"));
 const pem = path.join(tmp, "app.pem");
 fs.writeFileSync(pem, crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }));
@@ -24,7 +25,7 @@ const results = [];
 const check = async (name, fn) => { try { await fn(); results.push(["PASS", name]); } catch (e) { results.push(["FAIL", `${name}: ${e.message}`]); } };
 
 try {
-  run(["node", "tools/mock-github.mjs", "--private-key", pem, "--batch", batch, "--conflict-once"]);
+  run(["node", "tools/mock-github.mjs", "--private-key", pem, "--batch", batch, "--tenant", tenantFile, "--conflict-once"]);
   run(["node", "tools/mock-resend.mjs"]);
   run(["npx", "next", "dev", "-p", "3490"], {
     REVIEW_MODE: "github", REVIEW_SESSION_SECRET: "x".repeat(40), REVIEW_BASE_URL: PAGE, REVIEW_DATA_REPO: "BBR-LP/BBR-photo-data",

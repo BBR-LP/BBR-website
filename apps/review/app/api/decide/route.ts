@@ -1,6 +1,7 @@
 import { access, sameOrigin } from "@/lib/auth";
 import { cleanWho } from "@/lib/mode";
-import { ACTIONS, CAROUSEL_LIMIT, SITES, SLOTS, bannerCandidates, carouselCandidates, type Decision, type Placement, type Site } from "@/lib/types";
+import { siteIds } from "@/lib/tenant";
+import { ACTIONS, CAROUSEL_LIMIT, SLOTS, bannerCandidates, carouselCandidates, type Decision, type Placement, type Site } from "@/lib/types";
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: "That did not come from the review page." }, { status: 403 });
@@ -16,8 +17,9 @@ export async function POST(req: Request) {
     const wanted: string[] = [b.sha, ...(Array.isArray(b.shas) ? b.shas : [])].filter((x) => typeof x === "string");
     let batch = await a.store.loadBatch();
     if (wanted.some((s) => !batch.photos.some((p) => p.sha256 === s))) batch = await a.store.loadBatch(true);
+    const ids = siteIds(await a.store.readTenant());
     if (b.action === "place") {
-      if (!SITES.includes(b.site) || !SLOTS.includes(b.slot)) return Response.json({ error: "bad place" }, { status: 400 });
+      if (!ids.includes(b.site) || !SLOTS.includes(b.slot)) return Response.json({ error: "bad place" }, { status: 400 });
       const { choices } = await a.store.readDecisions();
       const at = new Date().toISOString();
       if (b.slot === "gallery") {
@@ -46,7 +48,7 @@ export async function POST(req: Request) {
     // A small copy can't go on a website (publish takes camera originals only), so there is nothing to choose.
     if (photo.kind !== "camera" && b.action !== "clear")
       return Response.json({ error: "This is a small copy, not the original, so it can't go on the website." }, { status: 400 });
-    const site: Site | null = b.action === "use" ? (SITES.includes(b.site) ? b.site : photo.site) : null;
+    const site: Site | null = b.action === "use" ? (ids.includes(b.site) ? b.site : photo.site) : null;
     if (b.action === "use" && !site) return Response.json({ error: "Pick which business first." }, { status: 400 });
     const d: Decision = {
       at: new Date().toISOString(),

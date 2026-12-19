@@ -22,9 +22,9 @@ export default async function Home() {
     return a.status === 401 ? <Message signIn>Enter your email and we will send you a link to open this page.</Message> : <Message>This page is not switched on yet.</Message>;
   }
   try {
-    const batch = await a.store.loadBatch();
-    const secs = sections(batch.photos).map((s) => ({ ...s, items: s.items.map(({ reasons: _r, ...p }) => p) }));
-    return <ReviewGrid sections={secs} initial={await a.store.readDecisions()} made={batch.made} login={a.login} />;
+    const [batch, tenant] = await Promise.all([a.store.loadBatch(), a.store.readTenant()]);
+    const secs = sections(batch.photos, tenant.sites).map((s) => ({ ...s, items: s.items.map(({ reasons: _r, ...p }) => p) }));
+    return <ReviewGrid sections={secs} sites={tenant.sites} initial={await a.store.readDecisions()} made={batch.made} login={a.login} />;
   } catch (e) {
     if (e instanceof NoBatch) return <Message>{e.message}</Message>;
     console.error("photo review: could not load the photos:", (e as Error).message);

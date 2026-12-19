@@ -4,6 +4,7 @@ import path from "node:path";
 import { baseUrl, dataRepo, ghApp, githubConfigured } from "./github";
 import { allowedEmails } from "./magic";
 import { fold, type Folded } from "./fold";
+import { parseTenant, siteIds, type Tenant } from "./tenant";
 import { SCHEMA_VERSION, type Decision, type Photo, type Placement } from "./types";
 
 // The review page's data. Two ways to run it, and nothing is served unless one is configured:
@@ -26,6 +27,7 @@ export class NoBatch extends Error {}
 export type Batch = { made: string; photos: Photo[] };
 export type Store = {
   loadBatch(force?: boolean): Promise<Batch>;
+  readTenant(): Promise<Tenant>;
   readDecisions(): Promise<Folded>;
   appendDecision(d: Decision | Placement, label: string): Promise<void>;
 };
@@ -40,9 +42,13 @@ export function localStore(): Store {
     async loadBatch() {
       return JSON.parse(await fs.readFile(path.join(dir(), "sorted.json"), "utf8"));
     },
+    async readTenant() {
+      return parseTenant(await fs.readFile(path.join(dir(), "tenant.json"), "utf8"));
+    },
     async readDecisions() {
+      const ids = siteIds(await this.readTenant());
       try {
-        return fold((await fs.readFile(path.join(dir(), "decisions.jsonl"), "utf8")).split("\n"));
+        return fold((await fs.readFile(path.join(dir(), "decisions.jsonl"), "utf8")).split("\n"), ids);
       } catch {
         return { choices: {}, places: {}, skipped: 0 };
       }
@@ -90,7 +96,7 @@ async function limited(call: () => Promise<Response>): Promise<Response> {
 
 // Kept per server process (on globalThis, as in github.ts): the batch for a minute, and every log file by its blob sha,
 // which never changes for the same content, so a file already read is not fetched again until it changes.
-const mem = globalThis as unknown as { __reviewBlobs?: Map<string, string>; __reviewBatch?: { at: number; p: Promise<Batch> } };
+const mem = globalThis as unknown as { __reviewBlobs?: Map<string, string>; __reviewBatch?: { at: number; p: Promise<Batch> }; __reviewTenant?: { at: number; p: Promise<Tenant> } };
 const blobs = () => (mem.__reviewBlobs ??= new Map<string, string>());
 function remember(sha: string, text: string) {
   const m = blobs();
@@ -129,7 +135,19 @@ export function githubStore(): Store {
       });
       return p;
     },
+    // The customer's settings, from tenant.json at the top of the data repo; kept for a minute, like the batch.
+    async readTenant() {
+      const c = mem.__reviewTenant;
+      if (c && Date.now() - c.at < BATCH_SECONDS * 1000) return c.p;
+      const p = raw("tenant.json").then(parseTenant);
+      mem.__reviewTenant = { at: Date.now(), p };
+      p.catch(() => {
+        if (mem.__reviewTenant?.p === p) mem.__reviewTenant = undefined;
+      });
+      return p;
+    },
     async readDecisions() {
+      const ids = siteIds(await this.readTenant());
       const files = (await list("decisions")).filter((e) => e.type === "file" && e.name.endsWith(".jsonl"));
       const texts = await Promise.all(
         files.map(async (f) => {
@@ -140,7 +158,7 @@ export function githubStore(): Store {
           return t;
         }),
       );
-      const folded = fold(texts.flatMap((t) => t.split("\n")));
+      const folded = fold(texts.flatMap((t) => t.split("\n")), ids);
       if (folded.skipped) console.warn(`review: skipped ${folded.skipped} damaged or unreadable log line(s)`);
       return folded;
     },
