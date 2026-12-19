@@ -40,7 +40,8 @@ check("a typed name is one short plain line", () => {
   assert.equal(M.cleanWho(42), "");
 });
 check("the words match", () => {
-  assert.deepEqual([...T.SITES].sort(), [...c.sites].sort());
+  assert.deepEqual([...T.SITES], c.sites);
+  assert.deepEqual(T.SITE_NAMES, c.site_names);
   assert.deepEqual([...T.SLOTS], c.slots);
   assert.deepEqual([...T.ACTIONS], c.actions);
   assert.deepEqual([...T.PEOPLE], c.people);
