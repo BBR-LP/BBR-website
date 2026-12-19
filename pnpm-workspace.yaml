@@ -1,3 +1,11 @@
 packages:
   - apps/*
   - packages/*
+
+# Security and peer fixes (2026-12-19, photo audit 005). Remove each line once the package that needs it ships a release that
+# resolves it itself.
+overrides:
+  # node-semver ReDoS (GHSA, patched 7.8.6), reached through next > sharp
+  "semver@>=7.0.0 <7.8.6": "^7.8.6"
+  # @keystatic/core 0.6.10 asks for ~0.10.1; the lockfile had picked 0.10.0
+  "@keystar/ui": "~0.10.1"
