@@ -8,6 +8,10 @@ const apiUrl = () => process.env.DROPBOX_API_URL ?? "https://api.dropboxapi.com"
 export const uploadsConfigured = () =>
   !!process.env.UPLOAD_DROPBOX_APP_KEY && !!process.env.UPLOAD_DROPBOX_APP_SECRET && !!process.env.UPLOAD_DROPBOX_REFRESH_TOKEN && !!process.env.TURNSTILE_SECRET_KEY;
 
+// How long a visitor's link stays usable. A phone on bad signal needs a while for ten photos, but a link nobody used
+// should not stay open for an hour (it takes any file up to Dropbox's own limit, whatever the form said).
+export const LINK_SECONDS = 1800;
+
 let cached: { token: string; until: number } | null = null;
 
 async function accessToken(): Promise<string> {
@@ -29,7 +33,7 @@ export async function uploadLink(path: string): Promise<string> {
     const r = await fetch(`${apiUrl()}/2/files/get_temporary_upload_link`, {
       method: "POST",
       headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ commit_info: { path, mode: "add", autorename: true, mute: true }, duration: 3600 }),
+      body: JSON.stringify({ commit_info: { path, mode: "add", autorename: true, mute: true }, duration: LINK_SECONDS }),
     });
     if (r.ok) return (await r.json()).link as string;
     if (r.status === 401 && attempt === 0) { cached = null; continue; } // token went stale: get a fresh one once

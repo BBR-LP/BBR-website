@@ -1,7 +1,12 @@
 import type { SiteSlug } from "../template/types";
 import { uploadLink, uploadsConfigured } from "./dropbox";
 import { checkFiles, cleanFirstName, sourceFrom, uploadPath, type FileInfo } from "./rules";
+import { createLimiter } from "./limits";
 import { humanVisitor } from "./turnstile";
+
+// 60 photos an hour from one address: a busy guest at a race weekend sends 10, a venue's shared wifi has many guests.
+export const LINKS_PER_HOUR = 60;
+const limiter = createLimiter({ max: LINKS_PER_HOUR, windowMs: 60 * 60 * 1000 });
 
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -16,7 +21,9 @@ export function createUploadLinkHandler({ site, open }: { site: SiteSlug; open: 
     // Only this site's own page may ask: a form on another website is refused.
     const origin = req.headers.get("origin");
     const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-    if (!origin || new URL(origin).host !== host) return reply(403, { error: "forbidden", message: "That request wasn't allowed." });
+    let originHost: string | null = null;
+    try { originHost = origin ? new URL(origin).host : null; } catch { /* "null" or junk: refused below */ }
+    if (!originHost || originHost !== host) return reply(403, { error: "forbidden", message: "That request wasn't allowed." });
     if (Number(req.headers.get("content-length") ?? 0) > 20_000) return reply(413, { error: "too_big", message: "That request was too large." });
 
     let body: { firstName?: unknown; source?: unknown; token?: unknown; files?: unknown };
@@ -29,7 +36,8 @@ export function createUploadLinkHandler({ site, open }: { site: SiteSlug; open: 
     if (problem) return reply(400, { error: "files", message: problem });
 
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? null;
-    if (!(await humanVisitor(body.token, ip))) return reply(403, { error: "challenge", message: "We couldn't check that you're a person. Please try again." });
+    if (!limiter(ip ?? "unknown", files.length)) return reply(429, { error: "slow_down", message: "That's a lot of photos in a short time. Please try again in a little while." });
+    if (!(await humanVisitor(body.token, ip, host))) return reply(403, { error: "challenge", message: "We couldn't check that you're a person. Please try again." });
 
     const source = sourceFrom(body.source);
     const now = new Date();

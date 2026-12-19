@@ -14,16 +14,31 @@ const c = JSON.parse(fs.readFileSync(path.join(data, "schema", "contract.json"),
 
 // Compile the page's own lib files (types and fold have no other imports) and load them.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "contract-"));
-for (const f of ["types", "fold"]) {
+for (const f of ["types", "fold", "mode"]) {
   const out = ts.transpileModule(fs.readFileSync(path.join("lib", `${f}.ts`), "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   fs.writeFileSync(path.join(tmp, `${f}.mjs`), out.replaceAll('"./types"', '"./types.mjs"'));
 }
 const T = await import(pathToFileURL(path.join(tmp, "types.mjs")));
 const F = await import(pathToFileURL(path.join(tmp, "fold.mjs")));
+const M = await import(pathToFileURL(path.join(tmp, "mode.mjs")));
 const lines = (n) => fs.readFileSync(path.join(data, "schema", c.fixtures[n]), "utf8").split("\n").filter((l) => l.trim());
 const results = [];
 const check = (name, fn) => { try { fn(); results.push(["PASS", name]); } catch (e) { results.push(["FAIL", `${name}: ${e.message}`]); } };
 
+check("local mode (no sign-in) works on a laptop and is refused on Vercel", () => {
+  assert.equal(M.localAllowed({ REVIEW_MODE: "local", REVIEW_DATA_DIR: "/x" }), true);
+  assert.equal(M.localAllowed({ REVIEW_MODE: "local", REVIEW_DATA_DIR: "/x", VERCEL: "1" }), false);
+  assert.equal(M.localAllowed({ REVIEW_MODE: "local", REVIEW_DATA_DIR: "/x", VERCEL_ENV: "production" }), false);
+  assert.equal(M.localAllowed({ REVIEW_MODE: "local" }), false);
+  assert.equal(M.localAllowed({ REVIEW_MODE: "github", REVIEW_DATA_DIR: "/x" }), false);
+});
+check("a typed name is one short plain line", () => {
+  assert.equal(M.cleanWho("  Anne \n\t Marie  "), "Anne Marie");
+  assert.equal(M.cleanWho("Kristen\nfake: approved all"), "Kristen fake: approved all");
+  assert.equal(M.cleanWho("a\u2028b\u0000c"), "a b c");
+  assert.equal(M.cleanWho("x".repeat(100)).length, 40);
+  assert.equal(M.cleanWho(42), "");
+});
 check("the words match", () => {
   assert.deepEqual([...T.SITES].sort(), [...c.sites].sort());
   assert.deepEqual([...T.SLOTS], c.slots);

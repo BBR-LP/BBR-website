@@ -1,3 +1,4 @@
+import { localAllowed, type Mode } from "./mode";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { baseUrl, dataRepo, ghApp, githubConfigured } from "./github";
@@ -12,9 +13,9 @@ import { SCHEMA_VERSION, type Decision, type Photo, type Placement } from "./typ
 // Photos themselves come from the business Dropbox later (Clients #96); until then the hosted page shows a
 // stand-in image. Plan: bre/shared/photo-journal/001-workflow-plan.md (Part 5), decision 013 A10.
 
-export type Mode = "local" | "github";
+export type { Mode } from "./mode";
 export function mode(): Mode | null {
-  if (process.env.REVIEW_MODE === "local" && process.env.REVIEW_DATA_DIR) return "local";
+  if (localAllowed(process.env)) return "local";
   if (process.env.REVIEW_MODE === "github" && githubConfigured() && baseUrl() && allowedEmails().length > 0) return "github";
   return null;
 }

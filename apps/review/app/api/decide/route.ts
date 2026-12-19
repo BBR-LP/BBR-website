@@ -1,4 +1,5 @@
 import { access, sameOrigin } from "@/lib/auth";
+import { cleanWho } from "@/lib/mode";
 import { ACTIONS, CAROUSEL_LIMIT, SITES, SLOTS, bannerCandidates, carouselCandidates, type Decision, type Placement, type Site } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -7,7 +8,7 @@ export async function POST(req: Request) {
   if ("error" in a) return Response.json({ error: a.error, signedOut: a.status === 401 }, { status: a.status });
 
   const b = await req.json().catch(() => null);
-  const who = typeof b?.who === "string" ? b.who.trim().slice(0, 40) : "";
+  const who = cleanWho(b?.who);
   if (!who) return Response.json({ error: "Type your first name at the top first." }, { status: 400 });
   if (!(ACTIONS as readonly string[]).includes(b?.action) && b?.action !== "place") return Response.json({ error: "bad action" }, { status: 400 });
   try {
