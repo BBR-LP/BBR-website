@@ -1,5 +1,5 @@
 import { config, fields, singleton, collection } from "@keystatic/core";
-import { commonSingletons, keystaticBrand, merchSingleton, photoCollection } from "@bbr/ui/cms";
+import { commonSingletons, keystaticBrand, merchSingleton, photoCollection, sponsorCollection, sponsorWordsSingleton } from "@bbr/ui/cms";
 
 // Lake Placid Marathon's editing screen. The race itself (date, events, start times, prices, whether
 // registration is open) is not here: the page reads it from RunSignUp, so there is nothing to type
@@ -23,19 +23,22 @@ export default config({
     navigation: {
       "Top of the page": ["notice", "banner", "photos"],
       "Middle of the page": ["story", "merch"],
-      "Bottom of the page": ["faq"],
+      "Bottom of the page": ["faq", "sponsors"],
+      "Sponsors page": ["sponsorWords"],
       "Settings": ["uploads"],
     },
   },
   collections: {
     // The marathon page, like the 10K, has a home banner, a story photo, a gallery and a shared-link picture; no season cards.
     photos: photoCollection({ slots: ["home-banner", "story", "gallery", "share"] }),
+    sponsors: sponsorCollection(),
   },
   singletons: {
     notice,
     banner,
     uploads,
     merch: merchSingleton(),
+    sponsorWords: sponsorWordsSingleton(),
     faq: singleton({
       label: "Good to know (questions and answers)",
       path: "content/faq",

@@ -1,4 +1,5 @@
 import { SiteHeader } from "./SiteHeader";
+import { SponsorStrip } from "./Sponsors";
 import { getRace } from "./runsignup";
 import { getSite, sites } from "./registry";
 import { jsonLd, structuredData } from "./structured-data";
@@ -50,6 +51,7 @@ export async function SitePage({ slug, content: c }: { slug: SiteSlug; content: 
       {c.rates && <Rates rates={c.rates} hours={c.hours} href={c.ctaHref} cta={c.cta} color={color} heading={heading} />}
       <LocationSection location={c.location} color={color} heading={heading} />
       <GoodToKnow items={c.goodToKnow} color={color} heading={heading} />
+      {c.sponsors && c.sponsors.length > 0 && <SponsorStrip sponsors={c.sponsors} color={color} heading={heading} />}
 
       <section className="mx-auto max-w-6xl w-full px-4 py-24">
         <h2 className="text-center text-sm uppercase tracking-widest" style={{ color: color.neutral_text_muted }}>More ways to spend a day in Lake Placid</h2>

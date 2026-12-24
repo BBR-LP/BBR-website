@@ -1,5 +1,5 @@
 import { createReader } from "@keystatic/core/reader";
-import { pickGallery, pickPhotos, readPhotoRecords, type SiteContent } from "@bbr/ui";
+import { pickGallery, pickPhotos, readPhotoRecords, readSponsors, type SiteContent } from "@bbr/ui";
 import keystaticConfig from "./keystatic.config";
 
 // Lake Placid Marathon's page. The race itself (date, the Marathon, Half Marathon and 10K, start times,
@@ -36,7 +36,7 @@ export async function getRunContent(): Promise<SiteContent> {
     notice: notice?.message?.trim() || undefined,
     title: "Lake Placid Marathon, Half Marathon and 10K | Lake Placid, NY",
     shareImage: picks.share?.src,
-    nav: [{ label: "Race day", href: "#race" }, { label: "The race", href: "#story" }, { label: "The course", href: "#location" }, { label: "Good to know", href: "#good-to-know" }],
+    nav: [{ label: "Race day", href: "#race" }, { label: "The race", href: "#story" }, { label: "The course", href: "#location" }, { label: "Good to know", href: "#good-to-know" }, { label: "Sponsors", href: "/sponsors" }],
     cta: "Register",
     ctaHref: SIGN_UP,
     hero: {
@@ -47,6 +47,7 @@ export async function getRunContent(): Promise<SiteContent> {
     },
     raceId: 53467,
     story: { photo: picks.story ?? { brief: "A runner on the course with the ski jumps behind" }, title: st.title, body: st.body },
+    sponsors: await readSponsors(reader.collections.sponsors),
     gallery: { title: "Race day in Lake Placid", photos: pickGallery(photoRecords) },
     merch: { title: m.title, line: m.line, href: STORE, cta: "Visit the store", tone: "primary" }, // pale blue: Run's pale red read pink
     location: {
@@ -72,4 +73,9 @@ export async function getRunContent(): Promise<SiteContent> {
     contact: { email: "info@lakeplacidmarathon.com" },
     social: { facebook: "https://www.facebook.com/LakePlacidMarathonandHalf/", instagram: "https://www.instagram.com/lpmarathon/" },
   };
+}
+
+// The /sponsors page's own words (the sponsors themselves come with the home page content).
+export async function getSponsorWords() {
+  return need(await reader.singletons.sponsorWords.read(), "sponsor-words");
 }

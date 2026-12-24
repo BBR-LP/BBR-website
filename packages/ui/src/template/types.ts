@@ -1,3 +1,4 @@
+import type { Sponsor } from "./sponsor-records";
 import bike from "../brands/bike.json";
 import boat from "../brands/boat.json";
 import run from "../brands/run.json";
@@ -55,6 +56,7 @@ export type SiteContent = {
   story: { photo: Shot; title: string; body: string };
   // the race's store (RunSignUp); Run and the 10K only, after the story. tone: which brand color tints the panel
   // (default secondary; Run uses primary because its pale red read pink, turph 2026-12-05)
+  sponsors?: Sponsor[]; // race sponsors: logos near the foot of the page; the full page is /sponsors
   merch?: { title: string; line: string; href: string; cta: string; tone?: "primary" | "secondary" };
   gallery?: { title: string; photos: Shot[] }; // 3 to 10 photos that turn on their own, right after the booking or race section; not shown when there are none
   rates?: RateTable;

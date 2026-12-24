@@ -19,8 +19,7 @@ const oldAddresses: Record<string, string> = {
   "/parking": "/",
   "/destination": "/",
   "/resident-advisory": "/", // 2026 road closures, out of date
-  "/sponsors": "/",
-  "/be-a-sponsor": "/",
+  "/be-a-sponsor": "/sponsors#become",
   "/get-involved": "/",
   "/volunteer": "/",
   "/giveaway": "/",
