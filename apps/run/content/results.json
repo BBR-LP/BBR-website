@@ -1,0 +1,93 @@
+{
+  "intro": "Find your time. Results and tracking are kept by Sportstats.",
+  "older": "Looking for 2019, or a year before 2018?",
+  "years": [
+    {
+      "year": "2026",
+      "races": [
+        {
+          "label": "All races",
+          "url": "https://sportstats.one/event/lake-placid-marathon"
+        }
+      ]
+    },
+    {
+      "year": "2025",
+      "races": [
+        {
+          "label": "All races",
+          "url": "https://sportstats.one/event/lake-placid-marathon"
+        }
+      ]
+    },
+    {
+      "year": "2024",
+      "races": [
+        {
+          "label": "Marathon",
+          "url": "https://sportstats.one/results/140746"
+        },
+        {
+          "label": "Half Marathon",
+          "url": "https://sportstats.one/results/140747"
+        },
+        {
+          "label": "10K",
+          "url": "https://sportstats.one/results/140748"
+        }
+      ]
+    },
+    {
+      "year": "2023",
+      "races": [
+        {
+          "label": "Marathon",
+          "url": "https://sportstats.one/event/lake-placid-marathon/leaderboard/118525"
+        },
+        {
+          "label": "Half Marathon",
+          "url": "https://sportstats.one/event/lake-placid-marathon/leaderboard/118526"
+        },
+        {
+          "label": "10K",
+          "url": "https://sportstats.one/event/lake-placid-marathon/leaderboard/128803"
+        }
+      ]
+    },
+    {
+      "year": "2022",
+      "races": [
+        {
+          "label": "Marathon and Half",
+          "url": "https://track.rtrt.me/e/SS-LAKEPLACIDMARATHON2022#/tracker"
+        }
+      ]
+    },
+    {
+      "year": "2021",
+      "races": [
+        {
+          "label": "Marathon",
+          "url": "https://sportstats.one/event/lake-placid-marathon/leaderboard/113739"
+        },
+        {
+          "label": "Half Marathon",
+          "url": "https://sportstats.one/event/lake-placid-marathon/leaderboard/113740"
+        }
+      ]
+    },
+    {
+      "year": "2018",
+      "races": [
+        {
+          "label": "Marathon",
+          "url": "https://sportstats.one/event/lake-placid-marathon-half-marathon/leaderboard/96859"
+        },
+        {
+          "label": "Half Marathon",
+          "url": "https://sportstats.one/event/lake-placid-marathon-half-marathon/leaderboard/96862"
+        }
+      ]
+    }
+  ]
+}

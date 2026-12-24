@@ -36,7 +36,7 @@ export async function getRunContent(): Promise<SiteContent> {
     notice: notice?.message?.trim() || undefined,
     title: "Lake Placid Marathon, Half Marathon and 10K | Lake Placid, NY",
     shareImage: picks.share?.src,
-    nav: [{ label: "Race day", href: "#race" }, { label: "The race", href: "#story" }, { label: "The course", href: "#location" }, { label: "Good to know", href: "#good-to-know" }],
+    nav: [{ label: "Race day", href: "#race" }, { label: "The race", href: "#story" }, { label: "The course", href: "#location" }, { label: "Good to know", href: "#good-to-know" }, { label: "Results", href: "/results" }],
     cta: "Register",
     ctaHref: SIGN_UP,
     hero: {
@@ -72,4 +72,9 @@ export async function getRunContent(): Promise<SiteContent> {
     contact: { email: "info@lakeplacidmarathon.com" },
     social: { facebook: "https://www.facebook.com/LakePlacidMarathonandHalf/", instagram: "https://www.instagram.com/lpmarathon/" },
   };
+}
+
+// The /results page's words and links.
+export async function getResults() {
+  return need(await reader.singletons.results.read(), "results");
 }

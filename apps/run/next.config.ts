@@ -11,7 +11,6 @@ const oldAddresses: Record<string, string> = {
   "/events/:event": "/#race", // the marathon, half marathon, 10K and children's run pages
   "/course": "/#location",
   "/faq": "/#good-to-know",
-  "/results": "/#good-to-know", // the FAQ says where to find results
   "/merchandise": "/#merch",
   "/contacts": "/#visit",
   "/mothers-day-10k": "https://mothersdayrunlp.com/", // the 10K now has its own site

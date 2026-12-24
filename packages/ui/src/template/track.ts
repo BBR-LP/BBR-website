@@ -5,7 +5,8 @@ type Events = {
   "Main button": { placement: "header" | "menu" | "after-hero" | "prices"; label: string };
   Directions: { app: "apple" | "google" | "footer"; place: string };
   Call: { placement: "footer" };
-  Email: { placement: "footer" };
+  Email: { placement: "footer" | "results" };
+  Results: { year: string; race: string };
   "Course map": { race: string };
   "Sister site": { to: string };
   Merchandise: Record<string, never>;
