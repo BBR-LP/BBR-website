@@ -1,6 +1,6 @@
-// Checks the review page's words and log parsing against the contract in the data repo (BBR-photo-data/schema/contract.json),
-// which photo-tools tests against too (bre/photo-tools/tests/test_contract.py). Run from apps/review:
-//   PHOTO_DATA_DIR=<clone of BBR-photo-data> node tools/test-contract.mjs      (default: ../../../photo-data, as in the bre folder)
+// Checks the review page's words and log parsing against Ozan's contract (maka/ozan/contract), which photo_tools tests
+// against too. It names no customer: the site list it uses is the contract's own made-up one. Run from apps/review:
+//   OZAN_CONTRACT=<maka/ozan/contract> node tools/test-contract.mjs      (default: ../../../../maka/ozan/contract)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -9,8 +9,8 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 const ts = createRequire(import.meta.url)("typescript");
-const data = path.resolve(process.env.PHOTO_DATA_DIR ?? "../../../photo-data");
-const c = JSON.parse(fs.readFileSync(path.join(data, "schema", "contract.json"), "utf8"));
+const contract = path.resolve(process.env.OZAN_CONTRACT ?? "../../../../maka/ozan/contract");
+const c = JSON.parse(fs.readFileSync(path.join(contract, "contract.json"), "utf8"));
 
 // Compile the page's own lib files (types and fold have no other imports) and load them.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "contract-"));
@@ -22,11 +22,11 @@ const T = await import(pathToFileURL(path.join(tmp, "types.mjs")));
 const F = await import(pathToFileURL(path.join(tmp, "fold.mjs")));
 const M = await import(pathToFileURL(path.join(tmp, "mode.mjs")));
 const TN = await import(pathToFileURL(path.join(tmp, "tenant.mjs")));
-// The customer's own settings, as the page reads them from the data repo.
-const tenantText = fs.readFileSync(path.join(data, "tenant.json"), "utf8");
+// A made-up customer's settings, shaped as the page reads them from a data repo.
+const tenantText = fs.readFileSync(path.join(contract, "fixtures", "tenant.json"), "utf8");
 const tenant = TN.parseTenant(tenantText);
 const ids = TN.siteIds(tenant);
-const lines = (n) => fs.readFileSync(path.join(data, "schema", c.fixtures[n]), "utf8").split("\n").filter((l) => l.trim());
+const lines = (n) => fs.readFileSync(path.join(contract, c.fixtures[n]), "utf8").split("\n").filter((l) => l.trim());
 const results = [];
 const check = (name, fn) => { try { fn(); results.push(["PASS", name]); } catch (e) { results.push(["FAIL", `${name}: ${e.message}`]); } };
 
