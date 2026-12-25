@@ -10,7 +10,7 @@ import { SCHEMA_VERSION, type Decision, type Photo, type Placement } from "./typ
 // The review page's data. Two ways to run it, and nothing is served unless one is configured:
 //   local   REVIEW_MODE=local + REVIEW_DATA_DIR: a folder from photo-tools (no sign-in; for trying it on one machine)
 //   github  REVIEW_MODE=github + the GitHub App and email settings: sign in with an emailed link; batches and
-//           decisions live in the private data repo (BBR-LP/BBR-photo-data), written by the GitHub App
+//           decisions live in the private data repo (REVIEW_DATA_REPO), written by the GitHub App
 // Photos themselves come from the business Dropbox later (Clients #96); until then the hosted page shows a
 // stand-in image. Plan: bre/shared/photo-journal/001-workflow-plan.md (Part 5), decision 013 A10.
 

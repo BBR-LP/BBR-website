@@ -402,7 +402,7 @@ export function ReviewGrid({ sections, sites, initial, made, login }: { sections
               </ul>
               {here.carousel.length > 0 && here.carousel.length < CAROUSEL_MIN && (
                 <p className="mt-2 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                  Choose at least {CAROUSEL_MIN}. Until then the website shows {here.site === "bike" || here.site === "boat" ? "its stand-in photos instead" : "no carousel"}.
+                  Choose at least {CAROUSEL_MIN}. Until then the website shows {sites.find((s) => s.id === here.site)?.stand_ins ? "its stand-in photos instead" : "no carousel"}.
                 </p>
               )}
               {here.carouselLine && here.carousel.length > 0 && (

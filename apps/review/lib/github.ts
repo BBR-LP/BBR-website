@@ -1,12 +1,12 @@
 import { createSign } from "node:crypto";
 
-// The GitHub side of the private data repo. The page writes as the GitHub App "BBR-LP Photo Review" (an
+// The GitHub side of the private data repo. The page writes as the deployment's own GitHub App (an
 // installation token, minted here from the app's private key), not as a signed-in person: people sign in by
 // email link (lib/magic.ts), and who chose what is recorded in the log line itself. The base address can be
 // pointed at a local stand-in (tools/mock-github.mjs) so the flow can be tested without the real app.
 
 export const apiUrl = () => process.env.GITHUB_API_URL ?? "https://api.github.com";
-export const dataRepo = () => process.env.REVIEW_DATA_REPO ?? "BBR-LP/BBR-photo-data";
+export const dataRepo = () => process.env.REVIEW_DATA_REPO ?? "";
 
 // The key arrives through a settings box that may have turned its line breaks into spaces, "\\n", or nothing.
 // Rebuild it from the two marker lines and the body between them, so the layout the box left does not matter.
@@ -19,7 +19,7 @@ export function normalizeKey(raw: string): string {
 const appKey = () => normalizeKey(process.env.REVIEW_GITHUB_APP_PRIVATE_KEY ?? "");
 
 export const githubConfigured = () =>
-  !!process.env.REVIEW_GITHUB_APP_ID && appKey().includes("PRIVATE KEY") && (process.env.REVIEW_SESSION_SECRET ?? "").length >= 32;
+  !!process.env.REVIEW_GITHUB_APP_ID && !!dataRepo() && appKey().includes("PRIVATE KEY") && (process.env.REVIEW_SESSION_SECRET ?? "").length >= 32;
 
 // Where emailed links point. Fixed by configuration, not read from the request.
 export const baseUrl = () => (process.env.REVIEW_BASE_URL ?? "").replace(/\/$/, "");
@@ -34,7 +34,7 @@ export function gh(token: string, path: string, init: GhInit = {}) {
       Authorization: `Bearer ${token}`,
       Accept: accept ?? "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "bbr-photo-review",
+      "User-Agent": "ozan-review",
       ...(rest.headers ?? {}),
     },
     cache: "no-store",

@@ -39,7 +39,7 @@ check("local mode (no sign-in) works on a laptop and is refused on Vercel", () =
 });
 check("a typed name is one short plain line", () => {
   assert.equal(M.cleanWho("  Anne \n\t Marie  "), "Anne Marie");
-  assert.equal(M.cleanWho("Kristen\nfake: approved all"), "Kristen fake: approved all");
+  assert.equal(M.cleanWho("Ann\nfake: approved all"), "Ann fake: approved all");
   assert.equal(M.cleanWho("a\u2028b\u0000c"), "a b c");
   assert.equal(M.cleanWho("x".repeat(100)).length, 40);
   assert.equal(M.cleanWho(42), "");
@@ -64,6 +64,14 @@ check("a site the tenant does not list is skipped, one it lists is understood", 
   const place = JSON.stringify({ v: 1, at: "2026-12-19T10:00:00Z", who: "t", action: "place", site: "shop", slot: "home-banner", sha: "a".repeat(64) });
   assert.equal(F.parseLine(place, ["boat"]), null);
   assert.ok(F.parseLine(place, ["shop"]));
+});
+// The page is the product, not one customer's: names and places belong in tenant.json (maka/ozan/docs/007, step 2).
+check("the code names no customer", () => {
+  const words = /\b(bbr(?!\/)|greg|kristen|boat|bike|marathon)\b|lake ?placid|bikelake|mlboat|mirror lake|mother'?s day/i;
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  const files = [...["app", "components", "lib", "tools"].flatMap(walk), ".env.example"].filter((f) => !f.endsWith("test-contract.mjs"));
+  const found = files.flatMap((f) => fs.readFileSync(f, "utf8").split("\n").flatMap((l, i) => (words.test(l) ? [`${f}:${i + 1}`] : [])));
+  assert.deepEqual(found, []);
 });
 check("every valid line is understood", () => { for (const l of lines("valid")) assert.ok(F.parseLine(l, ids), l); });
 check("every invalid line is skipped", () => { for (const l of lines("invalid")) assert.equal(F.parseLine(l, ids), null, l); });

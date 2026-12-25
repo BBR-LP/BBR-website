@@ -6,7 +6,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 export type Session = { kind: "session"; email: string; exp: number };
 
 export const SESSION_COOKIE = "review_session";
-export const SESSION_SECONDS = 30 * 24 * 60 * 60; // once a month is rare enough for Kristen and Greg
+export const SESSION_SECONDS = 30 * 24 * 60 * 60; // once a month is rare enough for the people who choose
 
 const key = () => {
   const secret = process.env.REVIEW_SESSION_SECRET;
