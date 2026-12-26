@@ -11,6 +11,8 @@ const oldAddresses: Record<string, string> = {
   "/events": "/#race",
   "/events/:event": "/#race", // the marathon, half marathon, 10K and children's run pages
   "/course": "/#location",
+  "/images_course/06marathonRELAYleg3_4.pdf": "/#location", // old course maps
+  "/images_course/06halfmarathon.pdf": "/#location",
   "/faq": "/#good-to-know",
   "/results": "/#good-to-know", // the FAQ says where to find results
   "/merchandise": "/#merch",
