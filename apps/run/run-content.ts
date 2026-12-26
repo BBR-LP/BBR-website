@@ -65,7 +65,10 @@ export async function getRunContent(): Promise<SiteContent> {
         "Parts of the course stay open to local traffic. On River Road, keep to the left.",
         "Everyone has six hours to finish.",
       ],
-      maps: [], // the old site's maps are 2024 files; none until the 2027 course maps are confirmed
+      maps: [], // the old site's maps are 2024 files; no pictures on the page until the 2027 courses are confirmed
+      pdf: { href: "/lake-placid-course-maps.pdf", note: "Routes to be confirmed for 2027." },
+      // "Lake Placid Marathon courses", a My Map owned by the shared Google account. Routes: bre/run/work/course-routes/.
+      myMap: { id: "1XJgACgLpGwjHZw2S6SWgUMrjSQUiA1E", center: "44.278,-73.962", zoom: 12 },
     },
     goodToKnow: f.items.map((i) => ({ q: i.q, a: i.a })),
     // The email is not editable (turph, 2026-10-16): it stays here. The only address on the old site.

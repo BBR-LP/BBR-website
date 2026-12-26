@@ -27,7 +27,12 @@ export type RateTable = {
 export type Place = { label: string; name: string; query: string }; // query: what the map searches for
 export type Location =
   | { kind: "facility"; title: string; place: Place; directions: string[] }
-  | { kind: "course"; title: string; intro: string; places: Place[]; details: string[]; maps: { label: string; src: string }[] };
+  | { kind: "course"; title: string; intro: string; places: Place[]; details: string[]; maps: { label: string; src: string }[];
+      // A Google My Map with the routes drawn on it, shown in place of the start-line pin. id is its
+      // "mid"; center ("lat,lng") and zoom frame the courses, which Google's own default crops.
+      myMap?: { id: string; center: string; zoom: number };
+      pdf?: { href: string; note?: string }; // the course maps in one file
+    };
 
 // For search engines. Visitors standing on Main Street look at Mirror Lake but call it Lake Placid,
 // and search for "Lake Placid", so every title and description names the town; the main heading

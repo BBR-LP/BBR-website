@@ -208,7 +208,12 @@ export function LocationSection({ location, color, heading }: { location: Locati
         <>
           <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-relaxed" style={{ color: color.neutral_text_muted }}>{location.intro}</p>
           <div className="mt-12 grid gap-8 md:grid-cols-2 md:items-start">
-            <MapEmbed place={location.places[0]} className="aspect-[4/3]" />
+            {location.myMap ? (
+              <iframe title="Map of the race courses" loading="lazy" src={`https://www.google.com/maps/d/embed?mid=${location.myMap.id}&ll=${location.myMap.center}&z=${location.myMap.zoom}`}
+                className="w-full rounded-lg border-0 aspect-[3/4] sm:aspect-[4/3]" />
+            ) : (
+              <MapEmbed place={location.places[0]} className="aspect-[4/3]" />
+            )}
             <div>
               {location.places.map((p) => (
                 <div key={p.label} className="mb-6">
@@ -220,6 +225,13 @@ export function LocationSection({ location, color, heading }: { location: Locati
               <ul className="space-y-2" style={{ color: color.neutral_text_muted }}>
                 {location.details.map((d) => <li key={d}>{d}</li>)}
               </ul>
+              {location.pdf && (
+                <div className="mt-6">
+                  <a href={location.pdf.href} target="_blank" rel="noopener" className="inline-block rounded-full border px-4 py-2 text-sm hover:opacity-80 transition-opacity"
+                    style={{ borderColor: color.neutral_border_strong }}>Course maps (PDF)</a>
+                  {location.pdf.note && <p className="mt-2 text-sm" style={{ color: color.neutral_text_muted }}>{location.pdf.note}</p>}
+                </div>
+              )}
             </div>
           </div>
           <div className={`mt-12 grid gap-6 ${location.maps.length > 1 ? "sm:grid-cols-3" : "max-w-sm mx-auto"}`}>
