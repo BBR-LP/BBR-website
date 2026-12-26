@@ -13,8 +13,14 @@ import type { Brand, Guide, SiteContent, SiteSlug } from "./types";
 // The home page's section that sends people to the guide.
 export function GuidePromo({ guide, color, heading }: { guide: Guide; color: Brand["color"]; heading: ReturnType<typeof typeface> }) {
   return (
-    <section id="guide" className="scroll-mt-20" style={{ background: color.primary_subtle }}>
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
+    <section id="guide" className="relative overflow-hidden scroll-mt-20" style={{ background: color.primary_subtle }}>
+      {/* A route running in from the edge to a spot on the map, cut off like the merchandise rings. */}
+      <svg aria-hidden className="pointer-events-none absolute -left-16 bottom-6 h-auto w-72 sm:w-96 lg:bottom-10" viewBox="0 0 384 96" fill="none">
+        <path d="M0 74 C 60 74, 80 30, 150 34 S 240 82, 340 48" stroke={color.brand_primary} strokeOpacity="0.4" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 12" />
+        <circle cx="356" cy="44" r="18" stroke={color.brand_secondary} strokeOpacity="0.35" strokeWidth="4" />
+        <circle cx="356" cy="44" r="8" fill={color.brand_secondary} />
+      </svg>
+      <div className="relative mx-auto max-w-3xl px-4 pt-20 pb-32 lg:pb-20 text-center">
         <h2 className="text-3xl sm:text-4xl" style={heading}>{guide.title}</h2>
         <p className="mt-4 text-lg" style={{ color: color.neutral_text_muted }}>{guide.line}</p>
         <a href={guide.path} className="mt-8 inline-block rounded-full border px-6 py-3 text-sm font-medium hover:opacity-70 transition-opacity" style={{ borderColor: color.primary_action, color: color.primary_action }}>Open the guide</a>
