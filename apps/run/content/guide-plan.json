@@ -1,0 +1,17 @@
+{
+  "homeLine": "Packet pickup, parking, the course and road closures, in one place.",
+  "parts": [
+    {
+      "title": "Where to stay",
+      "text": "The Golden Arrow Lakeside Resort is on Main Street.",
+      "toConfirm": "the host hotel",
+      "map": false
+    },
+    {
+      "title": "Volunteer",
+      "text": "Email info@lakeplacidmarathon.com.",
+      "toConfirm": "how to sign up",
+      "map": false
+    }
+  ]
+}

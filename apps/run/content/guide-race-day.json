@@ -1,0 +1,24 @@
+{
+  "course": "The half marathon is one out-and-back loop. The marathon runs it twice, turning further out on River Road.\nFlat, rolling and a few hills. The longest climb is near the ski jumps on Route 73, about three tenths of a mile. The marathon gains about 1,393 feet.\nMostly asphalt and well marked, with views of Whiteface Mountain and the ski jumps.\nAid stations all along the way. The first has water; the rest have water, sports drink, gels, fruit and snacks.\nParts of the course stay open to local traffic. On River Road, keep to the left.\nEveryone has six hours to finish.",
+  "courseToConfirm": "this year's course and maps",
+  "parts": [
+    {
+      "title": "Parking",
+      "text": "Park in any legal spot. Don't leave a car on Main Street overnight.",
+      "toConfirm": "parking rules for race morning",
+      "map": false
+    },
+    {
+      "title": "Start and finish",
+      "text": "All three races start together on Main Street and finish on the Olympic speed skating oval.",
+      "toConfirm": "",
+      "map": true
+    },
+    {
+      "title": "If you don't feel well",
+      "text": "Stop at an aid station or tell any race staff on the course.",
+      "toConfirm": "",
+      "map": false
+    }
+  ]
+}

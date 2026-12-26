@@ -1,0 +1,16 @@
+{
+  "parts": [
+    {
+      "title": "Packet pickup",
+      "text": "At the Olympic Speed Skating Oval, the day before the race. Bring a photo ID.",
+      "toConfirm": "place and hours",
+      "map": false
+    },
+    {
+      "title": "Signing up late",
+      "text": "If places are left, you can sign up during packet pickup.",
+      "toConfirm": "whether entries are sold at pickup",
+      "map": false
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "parts": [
+    {
+      "title": "Where to watch",
+      "text": "The start on Main Street and the finish at the Olympic oval.",
+      "toConfirm": "suggested spots",
+      "map": false
+    },
+    {
+      "title": "Road closures",
+      "text": "On race morning some roads close or are limited, including Main Street, Mirror Lake Drive, River Road and parts of Route 73.",
+      "toConfirm": "this year's closures and times",
+      "map": false
+    },
+    {
+      "title": "Questions about access",
+      "text": "Email info@lakeplacidmarathon.com.",
+      "toConfirm": "",
+      "map": false
+    }
+  ]
+}

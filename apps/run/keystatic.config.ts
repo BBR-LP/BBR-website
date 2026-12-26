@@ -1,5 +1,5 @@
 import { config, fields, singleton, collection } from "@keystatic/core";
-import { commonSingletons, keystaticBrand, merchSingleton, photoCollection } from "@bbr/ui/cms";
+import { commonSingletons, guidePageSingleton, keystaticBrand, merchSingleton, photoCollection } from "@bbr/ui/cms";
 
 // Lake Placid Marathon's editing screen. The race itself (date, events, start times, prices, whether
 // registration is open) is not here: the page reads it from RunSignUp, so there is nothing to type
@@ -23,6 +23,7 @@ export default config({
     navigation: {
       "Top of the page": ["notice", "banner", "photos"],
       "Middle of the page": ["story", "merch"],
+      "Race day guide": ["guidePlan", "guideDayBefore", "guideRaceDay", "guideAfter", "guideSpectators"],
       "Bottom of the page": ["faq"],
       "Settings": ["uploads"],
     },
@@ -36,6 +37,22 @@ export default config({
     banner,
     uploads,
     merch: merchSingleton(),
+    guidePlan: guidePageSingleton({
+      label: "Plan ahead",
+      path: "content/guide-plan",
+      extra: { homeLine: fields.text({ label: "Line on the home page", description: "The sentence beside the button that opens the guide.", multiline: true, validation: { length: { min: 1, max: 200 } } }) },
+    }),
+    guideDayBefore: guidePageSingleton({ label: "Day before", path: "content/guide-day-before" }),
+    guideRaceDay: guidePageSingleton({
+      label: "Race day and course",
+      path: "content/guide-race-day",
+      extra: {
+        course: fields.text({ label: "The course", description: "Shown on the home page and on the guide's Race day page. One point per line.", multiline: true }),
+        courseToConfirm: fields.text({ label: "Course: still to be confirmed", description: "Shows as a tag on the guide. Leave empty once it's right." }),
+      },
+    }),
+    guideAfter: guidePageSingleton({ label: "After the race", path: "content/guide-after" }),
+    guideSpectators: guidePageSingleton({ label: "Spectators and neighbors", path: "content/guide-spectators" }),
     faq: singleton({
       label: "Good to know (questions and answers)",
       path: "content/faq",

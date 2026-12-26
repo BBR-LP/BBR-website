@@ -1,12 +1,12 @@
 import { createReader } from "@keystatic/core/reader";
 import { pickGallery, pickPhotos, readPhotoRecords, type SiteContent } from "@bbr/ui";
 import keystaticConfig from "./keystatic.config";
-import { COURSE_DETAILS, GUIDE, PLACES } from "./guide";
+import { buildGuide, GUIDE_PATH, lines, PLACES } from "./guide";
 
 // Lake Placid Marathon's page. The race itself (date, the Marathon, Half Marathon and 10K, start times,
 // prices, whether registration is open) is read live from RunSignUp (race 53467) by the template; nothing
 // about it is typed here. What the owners change (notice, banner words, questions, story, merchandise
-// words, photos) is read from ./content, edited at /keystatic. Everything else changes through turph:
+// words, race day guide, photos) is read from ./content, edited at /keystatic. Everything else changes through turph:
 // the page title, search description (in @bbr/ui), sign-up link, course and email. Facts come from the
 // live site (bre/run/research/003-content-inventory.md, pulled 2026-10-13); wording is a draft for Greg
 // and Kristen to react to (titles and headings: Clients #60).
@@ -29,6 +29,16 @@ export async function getRunContent(): Promise<SiteContent> {
   const f = need(faq, "faq");
   const st = need(story, "story");
 
+  const [guidePlan, guideDayBefore, guideRaceDay, guideAfter, guideSpectators] = await Promise.all([reader.singletons.guidePlan.read(), reader.singletons.guideDayBefore.read(), reader.singletons.guideRaceDay.read(), reader.singletons.guideAfter.read(), reader.singletons.guideSpectators.read()]);
+  const words = {
+    guidePlan: need(guidePlan, "guide-plan"),
+    guideDayBefore: need(guideDayBefore, "guide-day-before"),
+    guideRaceDay: need(guideRaceDay, "guide-race-day"),
+    guideAfter: need(guideAfter, "guide-after"),
+    guideSpectators: need(guideSpectators, "guide-spectators"),
+  };
+  const course = { text: words.guideRaceDay.course, toConfirm: words.guideRaceDay.courseToConfirm };
+
   // A photo chosen on the review page or in the editing screen replaces the stand-in for that spot.
   const photoRecords = await readPhotoRecords(reader.collections.photos);
   const picks = pickPhotos(photoRecords);
@@ -37,7 +47,7 @@ export async function getRunContent(): Promise<SiteContent> {
     notice: notice?.message?.trim() || undefined,
     title: "Lake Placid Marathon, Half Marathon and 10K | Lake Placid, NY",
     shareImage: picks.share?.src,
-    nav: [{ label: "Race day guide", href: GUIDE.path }, { label: "Events and prices", href: "#race" }, { label: "The race", href: "#story" }, { label: "The course", href: "#location" }, { label: "Good to know", href: "#good-to-know" }],
+    nav: [{ label: "Race day guide", href: GUIDE_PATH }, { label: "Events and prices", href: "#race" }, { label: "The race", href: "#story" }, { label: "The course", href: "#location" }, { label: "Good to know", href: "#good-to-know" }],
     cta: "Register",
     ctaHref: SIGN_UP,
     hero: {
@@ -55,11 +65,11 @@ export async function getRunContent(): Promise<SiteContent> {
       title: "The course",
       intro: "All three races start together on Main Street and finish on the Olympic speed skating oval.",
       places: PLACES,
-      details: COURSE_DETAILS,
+      details: lines(course.text),
       maps: [], // the old site's maps are 2024 files; none until the 2027 course maps are confirmed
     },
     goodToKnow: f.items.map((i) => ({ q: i.q, a: i.a, stage: i.stage })),
-    guide: GUIDE,
+    guide: buildGuide(words.guidePlan.homeLine, words, course, f.items.map((i) => i.stage)),
     // The email is not editable (turph, 2026-10-16): it stays here. The only address on the old site.
     contact: { email: "info@lakeplacidmarathon.com" },
     social: { facebook: "https://www.facebook.com/LakePlacidMarathonandHalf/", instagram: "https://www.instagram.com/lpmarathon/" },
