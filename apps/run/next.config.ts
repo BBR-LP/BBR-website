@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 // /photos is left out on purpose: on the new site it is the photo upload page the QR stickers open.
 const oldAddresses: Record<string, string> = {
   "/home/register": "/#race",
+  "/register": "/#race",
   "/race-info": "/#race",
   "/events": "/#race",
   "/events/:event": "/#race", // the marathon, half marathon, 10K and children's run pages
