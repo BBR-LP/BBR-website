@@ -2,7 +2,7 @@
 // can't split one placement into two rows. Spread the result on a link; SiteAnalytics does the counting.
 // Vercel takes two details per event on this plan. Links without it (Staff login) are never counted.
 type Events = {
-  "Main button": { placement: "header" | "menu" | "after-hero" | "prices"; label: string };
+  "Main button": { placement: "header" | "menu" | "after-hero" | "prices" | "guide"; label: string };
   Directions: { app: "apple" | "google" | "footer"; place: string };
   Call: { placement: "footer" };
   Email: { placement: "footer" };

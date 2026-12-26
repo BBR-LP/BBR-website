@@ -1,3 +1,4 @@
+import { GuidePromo } from "./Guide";
 import { SiteHeader } from "./SiteHeader";
 import { getRace } from "./runsignup";
 import { getSite, sites } from "./registry";
@@ -31,7 +32,7 @@ export async function SitePage({ slug, content: c }: { slug: SiteSlug; content: 
         <p className="mt-5 text-lg" style={{ color: color.neutral_text_muted }}>{c.hero.line}</p>
       </section>
 
-      {c.raceId && <RaceDay race={race} href={c.ctaHref} cta={c.cta} color={color} heading={heading} />}
+      {c.raceId && <RaceDay race={race} href={c.ctaHref} cta={c.cta} color={color} heading={heading} guideHref={c.guide?.path} />}
       {c.book && <BookBand book={c.book} href={c.ctaHref} cta={c.cta} color={color} dark={dark} onDark={color.brand_on_dark} heading={heading} />}
 
       {c.gallery && c.gallery.photos.length > 0 && <Gallery gallery={c.gallery} color={color} heading={heading} />}
@@ -49,6 +50,7 @@ export async function SitePage({ slug, content: c }: { slug: SiteSlug; content: 
       {c.merch && <Merch merch={c.merch} color={color} heading={heading} />}
       {c.rates && <Rates rates={c.rates} hours={c.hours} href={c.ctaHref} cta={c.cta} color={color} heading={heading} />}
       <LocationSection location={c.location} color={color} heading={heading} />
+      {c.guide && <GuidePromo guide={c.guide} color={color} heading={heading} />}
       <GoodToKnow items={c.goodToKnow} color={color} heading={heading} />
 
       <section className="mx-auto max-w-6xl w-full px-4 py-24">

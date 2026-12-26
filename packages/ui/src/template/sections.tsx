@@ -39,7 +39,7 @@ export function Gallery({ gallery, color, heading }: { gallery: { title: string;
   );
 }
 
-export function MainButton({ href, label, placement, color }: { href: string; label: string; placement: "after-hero" | "prices"; color: Palette }) {
+export function MainButton({ href, label, placement, color }: { href: string; label: string; placement: "after-hero" | "prices" | "guide"; color: Palette }) {
   return (
     <a href={href} {...tracked("Main button", { placement, label })} target="_blank" rel="noopener" className="inline-block rounded-full px-6 py-3 text-sm font-medium hover:opacity-90 transition-opacity"
       style={{ background: color.primary_action, color: color.on_primary }}>{label}</a>
@@ -47,10 +47,10 @@ export function MainButton({ href, label, placement, color }: { href: string; la
 }
 
 // Race date, events, start times and today's entry price, read live from RunSignUp.
-export function RaceDay({ race, href, cta, color, heading }: { race: Race | null; href: string; cta: string; color: Palette; heading: Heading }) {
+export function RaceDay({ race, href, cta, color, heading, guideHref }: { race: Race | null; href: string; cta: string; color: Palette; heading: Heading; guideHref?: string }) {
   return (
     <section id="race" className="mx-auto max-w-4xl w-full px-4 pb-24 scroll-mt-20">
-      <h2 className="text-center text-sm uppercase tracking-widest" style={{ color: color.neutral_text_muted }}>Race day</h2>
+      <h2 className="text-center text-sm uppercase tracking-widest" style={{ color: color.neutral_text_muted }}>{guideHref ? "Events and prices" : "Race day"}</h2>
       {race ? (
         <>
           <p className="mt-4 text-center text-3xl sm:text-4xl" style={heading}>{race.date}</p>
@@ -70,6 +70,7 @@ export function RaceDay({ race, href, cta, color, heading }: { race: Race | null
         <p className="mt-4 text-center text-lg" style={{ color: color.neutral_text_muted }}>See the date, events and prices on the sign-up page.</p>
       )}
       <div className="mt-8 text-center"><MainButton href={href} label={race && !race.open ? "See the race" : cta} placement="after-hero" color={color} /></div>
+      {guideHref && <p className="mt-5 text-center text-sm"><a href={guideHref} className="underline underline-offset-4 hover:opacity-70">Coming to race weekend? Open the race day guide</a></p>}
     </section>
   );
 }

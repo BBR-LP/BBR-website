@@ -41,6 +41,11 @@ export type Business = {
   hours?: { opens: string; closes: string }; // every day
 };
 
+// The race day guide (bre/shared/design-journal/007): a page per stage of race weekend.
+export type GuidePart = { title: string; lines: string[]; places?: Place[]; toConfirm?: string };
+export type GuideStage = { slug: string; label: string; short?: string; title: string; apart?: boolean; showEvents?: boolean; parts: GuidePart[] };
+export type Guide = { path: string; title: string; line: string; stages: GuideStage[] };
+
 // One site's page. Words, prices, hours, photos and details; the shared template does the rest.
 // The search description lives in the site registry (it is also what the other sites' cards show).
 export type SiteContent = {
@@ -62,7 +67,8 @@ export type SiteContent = {
   raceId?: number; // RunSignUp race: date, events, start times and prices are read live, shown right after the hero
   business?: Business; // rentals: marked up for search engines as a local business (races use RunSignUp)
   location: Location;
-  goodToKnow: { q: string; a: string }[];
+  goodToKnow: { q: string; a: string; stage?: string }[]; // stage: the guide page a question also sits on
+  guide?: Guide; // race day guide: a promo section on the home page, and the pages under guide.path
   contact: { phone?: string; email: string }; // the footer's address comes from `business`
   social?: { facebook?: string; instagram?: string }; // the business's accounts: icons in the footer, and the same links for search engines
 };

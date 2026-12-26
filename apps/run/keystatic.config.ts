@@ -45,6 +45,18 @@ export default config({
           fields.object({
             q: fields.text({ label: "Question", validation: required }),
             a: fields.text({ label: "Answer", multiline: true, validation: required }),
+            stage: fields.select({
+              label: "Race day guide page",
+              description: "Which page of the guide also shows this question.",
+              options: [
+                { label: "Plan ahead", value: "" },
+                { label: "Day before", value: "day-before" },
+                { label: "Race day", value: "race-day" },
+                { label: "After the race", value: "after-the-race" },
+                { label: "Spectators and neighbors", value: "spectators" },
+              ],
+              defaultValue: "",
+            }),
           }),
           {
             label: "Questions and answers",
